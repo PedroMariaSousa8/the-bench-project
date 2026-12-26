@@ -1,0 +1,33 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {gunzipSync} from 'node:zlib'
+import {router} from './routing.mjs'
+import {analyse} from './maths.mjs'
+import {decode,canWalk,xy,geo} from './data.mjs'
+import {importTrack} from './import.mjs'
+
+test('Baía de Cascais · extrato de 25 de dezembro de 2026',()=>{
+ const map=decode(JSON.parse(gunzipSync(readFileSync('cascais.gz'))))
+ const graph=router(map.areas.filter(([t])=>canWalk(t)).map(a=>a[2]))
+ const points=[[-33,391],[47,283],[0,209],[-26,119],[95,11]]
+ const path=points.slice(1).flatMap((b,i)=>graph.route(points[i],b))
+ const plan=analyse(path,map.benches)
+ assert.equal(new Set(plan.existing.map(b=>b.id)).size,6)
+ assert.equal(new Set(plan.proposed.map(b=>b.id)).size,8)
+ assert.ok(plan.length>516&&plan.length<517)
+ assert.ok(Math.max(...plan.before.map(g=>g.length))>443)
+ assert.ok(Math.max(...plan.after.map(g=>g.length))<49.3)
+ const csv=path.map(p=>geo(p).join(',')).join('\n')
+ const restored=importTrack(csv,'trajeto.csv').map(xy)
+ const diff=analyse(restored,map.benches)
+ assert.ok(Math.abs(diff.length-plan.length)<0.2)
+ assert.equal(diff.proposed.length,plan.proposed.length)
+})
+test('Importação de percursos',()=>{
+ const a=[[-9.42,38.69],[-9.421,38.695]]
+ assert.deepEqual(importTrack('lat;lon\n38,69;-9,42\n38,695;-9,421','p.csv'),a)
+ assert.deepEqual(importTrack(JSON.stringify({type:'LineString',coordinates:a}),'r.geojson'),a)
+ assert.throws(()=>importTrack('foo','f.json'))
+ assert.throws(()=>importTrack('12,23\n-900,0','p.csv'))
+})

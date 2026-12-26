@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-PT">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Bench Project · Cascais</title>
+<meta name="description" content="Desenha um percurso em Cascais e descobre onde fazem falta bancos para descansar.">
+<style>/*STYLE*/</style>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="bench" viewBox="0 0 24 24"><path d="M4 5h16M4 8h16M2 14h20M6 5v9M18 5v9M5 14l-1 5m15-5 1 5" stroke-width="2.4"/></symbol>
+<symbol id="add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 18 6m-11 0h11v11"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="loc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M2 12h5m10 0h5M12 2v5m0 10v5"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5zm0 5 10 5 10-5m-20 4 10 5 10-5"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></symbol>
+<symbol id="adjust" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+</defs></svg>
+<canvas id="map" aria-label="Mapa interativo de Cascais. Usa as setas para navegar e mais ou menos para alterar a escala." tabindex="0"></canvas>
+<header><button id="title" class="paper" aria-label="The Bench Project, escolher lugar ou percurso" aria-expanded="false"><svg><use href="#bench"/></svg>The Bench Project <svg><use href="#chev"/></svg></button>
+<nav><button class="paper" id="about">Sobre</button><a class="paper github" href="https://github.com/PedroMariaSousa8/the-bench-project" target="_blank" rel="noopener">GitHub <svg><use href="#arrow"/></svg></a></nav></header>
+<section class="paper" id="places" hidden>
+<input type="search" id="find" placeholder="Procurar rua ou local" aria-label="Procurar rua ou local">
+<div id="choices"></div>
+<button id="import"><svg><use href="#up"/></svg>Importar percurso</button>
+</section>
+<input type="file" id="file" accept=".gpx,.kml,.json,.geojson,.csv,.tsv" hidden>
+<div id="pin" class="paper" hidden></div>
+<div id="notice" role="status">A preparar o mapa de Cascais…</div>
+<aside aria-label="Controlos do mapa">
+<button id="north" class="paper" title="Orientar para norte" aria-label="Orientar para norte"><svg viewBox="0 0 24 24" style="stroke:none"><path d="M12 1L5 12h14z" fill="#ef5b44"/><path d="M12 23L5 12h14z" fill="#40305e"/></svg></button>
+<button id="centre" class="paper" title="Centrar no percurso" aria-label="Centrar no percurso"><svg><use href="#loc"/></svg></button>
+<button id="layersBtn" class="paper" title="Camadas do mapa" aria-label="Camadas do mapa"><svg><use href="#layers"/></svg></button>
+<button id="pitch" class="paper" title="Alternar entre maquete e planta">2D</button>
+<div class="paper"><button id="zin" aria-label="Aproximar"><svg><use href="#add"/></svg></button><button id="zout" aria-label="Afastar"><svg><use href="#minus"/></svg></button></div>
+</aside>
+<div id="legend" class="paper" hidden><label><input id="showBench" type="checkbox" checked>Bancos mapeados</label><label><input id="showNew" type="checkbox" checked>Propostas</label><label><input id="showLabels" type="checkbox" checked>Topónimos</label><label><input id="showBlocks" type="checkbox" checked>Edifícios</label><label><input id="showPath" type="checkbox" checked>Percurso</label></div>
+<main id="card" class="paper">
+<div id="readout">
+<div class="row"><div><div class="kicker">Percurso</div><h1 id="routeName">Baía de Cascais</h1></div><button id="details" aria-label="Análise e parâmetros" aria-expanded="false" title="Análise e parâmetros"><svg><use href="#adjust"/></svg></button></div>
+<button id="stats" title="Ver análise do percurso"><strong id="distance">…</strong><span><svg class="green"><use href="#bench"/></svg><b id="existing">0</b> atuais</span><span><svg class="red"><use href="#add"/></svg><b id="proposed">0</b> propostas</span></button>
+<button id="glance" title="Comparar o maior intervalo antes e depois"><span>Maior intervalo</span><strong id="comparison"></strong><svg><use href="#chev"/></svg></button>
+<div id="report" hidden>
+<div class="row"><h2>Maior intervalo</h2><small id="state"></small></div>
+<div id="chart"></div><button id="restore" class="link" hidden></button>
+<p id="summary"></p>
+<label class="row" for="limit">Distância máxima <strong id="limtxt">50 m</strong></label>
+<input id="limit" type="range" min="20" max="200" value="50" step="5">
+<label class="row">Distância lateral<select id="reach"><option>3 m</option><option>6 m</option><option selected>12 m</option><option>20 m</option><option>30 m</option></select></label>
+<label><input type="checkbox" id="backup">Admitir um banco indisponível</label>
+<label><input type="checkbox" id="backrest">Só bancos com encosto registado</label>
+<p>Consideramos uma pausa à partida e à chegada. A proximidade não garante acesso. <button class="link" id="method">Ver método</button></p>
+<div class="row"><button id="before" class="light">Ver antes</button><button id="save" class="light">Exportar GeoJSON</button></div>
+</div>
+<div class="row actions"><button class="dark" id="start">Desenhar percurso</button><button id="upload" class="light" title="Importar GPX, KML, GeoJSON ou CSV" aria-label="Importar percurso"><svg><use href="#up"/></svg></button></div>
+</div>
+<div id="editor" hidden><div class="row"><h2>Novo percurso</h2><button id="cancel" aria-label="Cancelar desenho"><svg><use href="#close"/></svg></button></div>
+<p id="tip">Marca o ponto de partida no mapa.</p>
+<div class="row"><label><input type="checkbox" id="snap" checked>Seguir ruas e caminhos</label><strong id="draftLen"></strong></div>
+<div class="row actions"><button class="light" id="undo">Desfazer</button><button class="dark" id="finish">Analisar</button></div></div>
+</main>
+<footer><span id="scale"></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></footer>
+<dialog id="info"><div class="row"><div class="kicker">The Bench Project · Cascais</div><button id="closeInfo" aria-label="Fechar"><svg><use href="#close"/></svg></button></div>
+<h1>Onde faz falta um banco?</h1>
+<p>Um percurso curto pode tornar-se difícil quando não há onde parar. Este mapa permite estudar a distância entre lugares de descanso em Cascais.</p>
+<h2>Como usar</h2>
+<p>Escolhe um percurso no menu superior, desenha o teu ou importa um ficheiro GPX, KML, GeoJSON ou CSV. Arrasta o mapa e usa a roda do rato ou dois dedos para mudar a escala. Seleciona um marcador para ver o local ou excluir um banco do cálculo. Arrasta com a tecla Shift premida para rodar e inclinar a maquete. A bússola volta a orientar o mapa para norte.</p>
+<p>O traçado pelas ruas procura o caminho mais curto na rede cartografada. Pode incluir escadas e atravessamentos. Desativa «Seguir ruas e caminhos» para marcar o trajeto livremente.</p>
+<h2 id="methodTitle">Como se calcula</h2>
+<p>Projetamos os bancos próximos sobre o percurso e medimos os intervalos ao longo da linha. Num intervalo de comprimento <i>d</i>, para um limite <i>L</i>, distribuímos por igual o menor número de bancos necessário.</p>
+<div class="formula">n = máx(0, ⌈d / L⌉ − 1)</div>
+<p>O modo de reserva testa a perda de um banco de cada vez, incluindo os novos. Procura uma solução resistente a falhas sem garantir o menor número possível de locais.</p>
+<p>Os 50 m são uma referência do <a href="https://assets.publishing.service.gov.uk/media/61d32bb7d3bf7f1f72b5ffd2/inclusive-mobility-a-guide-to-best-practice-on-access-to-pedestrian-and-transport-infrastructure.pdf#page=31" target="_blank" rel="noopener">guia britânico Inclusive Mobility</a> para zonas pedonais muito frequentadas. Não são uma norma legal portuguesa nem garantem acessibilidade universal.</p>
+<h2>Dados e limites</h2>
+<p id="source"></p>
+<p>O inventário é incompleto. O modelo usa distâncias em planta, pressupõe uma pausa nas extremidades e não avalia declives, barreiras, sombra ou espaço livre. Cada proposta assinala uma distância a estudar no terreno. As alturas dos edifícios são aproximadas. As árvores, cores e embarcações são ilustrativas.</p>
+<p>Os percursos são processados neste dispositivo. Só são guardados se os exportares.</p>
+<h2>Direção do projeto</h2><p><strong>Pedro Maria Guedes de Sousa</strong> · Project Lead</p>
+<p><a href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/MATHS.md" target="_blank" rel="noopener">Modelo matemático ↗</a> &nbsp; <a href="https://github.com/PedroMariaSousa8/the-bench-project" target="_blank" rel="noopener">Código aberto ↗</a></p></dialog>
+<script type="module">/*APP*/</script>
+</body></html>

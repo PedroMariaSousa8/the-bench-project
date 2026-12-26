@@ -1,0 +1,6 @@
+dist/
+osm
+raw.json
+boundary.json
+*.osm.pbf
+.DS_Store
