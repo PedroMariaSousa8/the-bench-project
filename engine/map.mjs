@@ -12,8 +12,8 @@ function invert(x,y){
   return [X+a*cos(angle)+b*sin(angle),Y-a*sin(angle)+b*cos(angle)]
 }
 function constrain(){
-  X=clamp(X,-7820,10870);Y=clamp(Y,-10180,3300)
-  Z=clamp(Z,.021,12)
+  X=clamp(X,-7820,10870);Y=clamp(Y,-10180,max(3300,200/Z-2100))
+  Z=clamp(Z,.012,12)
 }
 function refresh(){constrain();animate()}
 function resize(){
@@ -28,7 +28,7 @@ function fit(p){
     l=min(l,u);r=max(r,u);t=min(t,v);b=max(b,v)
   }
   let mob=W<680, w=W-(mob?82:230),h=H-(mob?320:235)
-  Z=clamp(min(max(120,w)/max(1,r-l),max(100,h)/max(1,(b-t)*cos(tilt))),.021,3.8)
+  Z=clamp(min(max(120,w)/max(1,r-l),max(100,h)/max(1,(b-t)*cos(tilt))),.012,3.8)
   let u=(l+r)/2-(mob?-7:32)/Z,v=(t+b)/2+(mob?68:30)/(Z*cos(tilt))
   X=u*cos(angle)+v*sin(angle);Y=v*cos(angle)-u*sin(angle)
   resetTarget();refresh()

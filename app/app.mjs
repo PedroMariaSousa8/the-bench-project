@@ -164,7 +164,7 @@ function choices(){
    if(f)el.onclick=f;else el.className='kicker'
    wrap.append(el)
  }
- if(!q){item('Proposta');item('Ver todo o concelho',allTown);item('Ligações e investimento',study);item('Percursos');walks.forEach(([n],i)=>item(n,()=>walk(i)));item('Localidades')}
+ if(!q){item('Proposta');item('Ligações e investimento',study);item('Percursos');walks.forEach(([n],i)=>item(n,()=>walk(i)));item('Localidades')}
  let hits=towns.map(([n,x,y])=>[n,...xy([x,y])])
  if(/^p[0-9]+$/.test(q)){
    const b=sites.find(b=>b.id.toLowerCase()===q)
@@ -242,7 +242,7 @@ function events(){
    if(e.buttons===2||e.shiftKey){angle+=(now[0]-previous[0])*.008;tilt=clamp(tilt+(now[1]-previous[1])*.005,0,1.08);$('pitch').textContent=tilt?'2D':'3D'}
    else{
      let p=invert(...previous)
-     if(now[2]&&previous[2])Z=clamp(Z*now[2]/previous[2],.021,12)
+     if(now[2]&&previous[2])Z=clamp(Z*now[2]/previous[2],.012,12)
      let end=invert(...now);X+=p[0]-end[0];Y+=p[1]-end[1]
    }
    previous=now;resetTarget();interact()
@@ -286,7 +286,7 @@ function events(){
  click('title',()=>{let open=$('places').hidden;closeMenus();if(open){$('places').hidden=false;$('title').setAttribute('aria-expanded','true');$('find').value='';choices();$('find').focus()}})
  $('find').oninput=choices
  click('layersBtn',()=>{let open=$('legend').hidden;closeMenus();$('legend').hidden=!open})
- for(let el of $('legend').querySelectorAll('input'))el.oninput=()=>{if(el.id==='showNew')setBefore(!visible('showNew'));else refresh()}
+ for(let el of $('legend').querySelectorAll('input'))el.oninput=()=>{if(el.id==='links')setLinks(el.checked);else if(el.id==='showNew')setBefore(!visible('showNew'));else refresh()}
  click('north',()=>turn(0,tilt))
  click('restore',()=>{excluded.clear();revision++;solve()})
  click('glance',showReport)
@@ -323,7 +323,7 @@ function boot(){
    data.benches=data.benches.filter(b=>inside([b.x,b.y],data.edge)).concat(plan.verification?.additional||[])
    $('source').textContent=data.benches.length+' bancos cartografados no concelho de Cascais. Destes, '+plan.source.oldSnapped+' foram associados à rede no modelo municipal. Dados © colaboradores do OpenStreetMap, licença ODbL 1.0. Extrato Geofabrik de 25 de dezembro de 2026.'
    makeOverview();sceneWorker=sceneThread
-   resize();events();wireProposal();selectScenario(choice);home()
+   resize();events();wireProposal();selectScenario(choice);resetView()
  }
  const bytes=Uint8Array.from(atob(encoded),b=>b.charCodeAt(0))
  sceneThread.postMessage({bytes},[bytes.buffer])

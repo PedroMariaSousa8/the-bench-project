@@ -27,7 +27,7 @@
 <canvas id="fleet" aria-hidden="true"></canvas>
 <canvas id="map" aria-label="Mapa interativo de Cascais. Usa as setas para navegar e mais ou menos para alterar a escala." tabindex="0"></canvas>
 <header><button id="title" class="paper" aria-label="The Bench Project, escolher lugar ou percurso" aria-expanded="false"><svg><use href="#bench"/></svg>The Bench Project <svg><use href="#chev"/></svg></button>
-<nav><button class="paper" id="whole" title="Enquadrar todo o concelho">Concelho</button><button class="paper" id="about">Sobre</button><a class="paper github" href="https://github.com/PedroMariaSousa8/the-bench-project" target="_blank" rel="noopener">GitHub <svg><use href="#arrow"/></svg></a></nav></header>
+<nav><button class="paper" id="about">Sobre</button><a class="paper github" aria-label="GitHub" href="https://github.com/PedroMariaSousa8/the-bench-project" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true" class="ghmark"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a></nav></header>
 <section class="paper" id="places" hidden>
 <input type="search" id="find" placeholder="Procurar rua ou local" aria-label="Procurar rua ou local">
 <div id="choices"></div>
@@ -43,16 +43,17 @@
 <button id="pitch" class="paper" title="Alternar entre maquete e planta">2D</button>
 <div class="paper"><button id="zin" aria-label="Aproximar"><svg><use href="#add"/></svg></button><button id="zout" aria-label="Afastar"><svg><use href="#minus"/></svg></button></div>
 </aside>
-<div id="legend" class="paper" hidden><label><input id="showBench" type="checkbox" checked>Bancos mapeados</label><label><input id="showNew" type="checkbox" checked>Propostas</label><label><input id="showLabels" type="checkbox" checked>Topónimos</label><label><input id="showBlocks" type="checkbox" checked>Edifícios</label><label><input id="links" type="checkbox" checked>Ligações estratégicas</label><label><input id="gaps" type="checkbox" checked>Intervalos acima de 200 m</label><label><input id="zones" type="checkbox">Raios indicativos em planta</label><label><input id="sailing" type="checkbox" checked>Animar barcos</label><label><input id="showPath" type="checkbox" checked>Percurso</label></div>
+<div id="legend" class="paper" hidden><label><input id="showBench" type="checkbox" checked>Bancos mapeados</label><label><input id="showNew" type="checkbox" checked>Propostas</label><label><input id="showLabels" type="checkbox" checked>Topónimos</label><label><input id="showBlocks" type="checkbox" checked>Edifícios</label><label><input id="links" type="checkbox" autocomplete="off">Ligações estratégicas</label><label><input id="gaps" type="checkbox" checked>Intervalos acima de 200 m</label><label><input id="zones" type="checkbox">Raios indicativos em planta</label><label><input id="sailing" type="checkbox" checked>Animar barcos</label><label><input id="showPath" type="checkbox" checked>Percurso</label></div>
 <main id="card" class="paper">
 <div id="municipal">
-<div class="row"><div><div class="kicker">Plano em estudo</div><h1>Cascais</h1></div><button id="now" class="light" aria-pressed="false">Ver antes</button></div>
+<div class="row"><div><div class="kicker">Rede de descanso</div><h1>Cascais</h1></div><button id="now" class="light" aria-pressed="false">Ver antes</button></div>
 <div class="segments" role="group" aria-label="Intervenção"><button>Mínima</button><button aria-pressed="true">Recomendada</button><button>Alargada</button></div>
 <div class="balance" aria-live="polite"><span><svg class="green"><use href="#bench"/></svg><b id="benchesN"></b> mapeados</span><span><svg class="red"><use href="#add"/></svg><b id="sitesN"></b> propostos</span></div>
 <div id="tripView" hidden><button id="hideTrip" aria-label="Fechar ligação">×</button><strong id="tripName"></strong><span id="tripGap"></span><span id="tripMore"></span></div>
 <button id="impact"><span>Investimento estimado</span><b id="capex"></b><svg><use href="#chev"/></svg></button>
 <div class="row actions"><button id="impactBtn" class="dark">Ver impacto</button><button class="light" id="audit">Avaliar percurso</button></div>
-<button id="keys" title="Camadas do mapa"><i></i>Ligações <em></em>Intervalos acima de 200 m</button>
+<div class="maptools"><button id="keys" aria-pressed="false" title="Mostrar ou ocultar ligações estratégicas"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8.5"/></svg>Ligações</button>
+<button id="resetView" title="Repor a vista de todo o concelho"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2.35 8.07M3 4v6h6"/></svg>Repor vista</button></div>
 </div>
 <div id="readout" hidden aria-live="polite">
 <button class="back link">Voltar à proposta</button>

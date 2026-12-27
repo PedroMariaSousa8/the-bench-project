@@ -39,7 +39,7 @@ function changeZoom(f,x=W/2,y=H/2){
   if(!(f>0))return
   anchorX=x;anchorY=y
   if((toZoom-Z)*(f-1)<0)toZoom=Z
-  toZoom=clamp((toZoom||Z)*f,max(.021,Z*.43),min(12,Z*2.35))
+  toZoom=clamp((toZoom||Z)*f,max(.012,Z*.43),min(12,Z*2.35))
   interact()
 }
 function moveBy(dx,dy){

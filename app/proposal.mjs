@@ -25,22 +25,36 @@ function setBefore(b){
   refresh()
 }
 function home(){
-  clearSelection();focus=null;angle=.69;tilt=.67;X=49;Y=245
-  Z=min(W/875,H/550)
-  if(phone()){Z=W/575;X=8+sin(angle)*95/Z;Y=201+cos(angle)*95/Z}
-  $('pitch').textContent='2D';resetTarget();refresh()
-}
-function allTown(){
-  closeMenus();focus=null;angle=0
-  fit(data.edge)
-  if(!phone()&&W>980){Z=min(Z,(W-485)/16500);X-=135/Z}
-  resetTarget()
+  closeMenus();focus=null;angle=0;tilt=.67
+  $('pitch').textContent='2D'
+  const card=$('card').getBoundingClientRect()
+  const stacked=W<825&&H>560
+  const left=stacked?18:card.right+22, right=W-(stacked?18:82)
+  const top=stacked?78:90, bottom=stacked?card.top-22:H-42
+  let l=Infinity,r=-Infinity,t=l,b=r
+  for(const [x,y] of data.edge){
+    l=min(x,l);r=max(x,r);t=min(y,t);b=max(y,b)
+  }
+  Z=clamp(min((right-left)/(r-l),(bottom-top)/((b-t)*cos(tilt))),.012,1)
+  X=(l+r)/2+(W-left-right)/(2*Z)
+  Y=(t+b)/2+(H-top-bottom)/(2*Z*cos(tilt))
   resetTarget();refresh()
+}
+function setLinks(on){
+  $('links').checked=on
+  $('keys').setAttribute('aria-pressed',String(on))
+  refresh()
+}
+function resetView(){
+  clearTrip();setLinks(false);setBefore(false)
+  $('showBench').checked=true
+  $('zones').checked=false
+  home()
 }
 function displayTrip(t){
   $('study').close();closeMenus();endEdit()
   trip=t;studying=false;focus=null;angle=0
-  $('links').checked=true;$('gaps').checked=true
+  setLinks(true);$('gaps').checked=true
   $('municipal').hidden=false;$('readout').hidden=true
   $('tripName').textContent=t.name;$('tripView').hidden=false
   tripStats();fit(t.points)
@@ -104,13 +118,13 @@ function wireProposal(){
  segmentButtons.forEach((b,j)=>b.onclick=()=>{selectScenario(j);tripStats()})
  $('now').onclick=()=>setBefore(!beforeMode)
  $('impactBtn').onclick=$('impact').onclick=study
- $('whole').onclick=allTown
+ $('resetView').onclick=resetView
  $('closeStudy').onclick=()=>$('study').close()
  $('science').onclick=()=>{$('study').close();$('method').click()}
  $('download').onclick=exportPlan
- $('keys').onclick=()=>$('layersBtn').click()
+ $('keys').onclick=()=>setLinks(!visible('links'))
  $('audit').onclick=begin
  $('loadfile').onclick=()=>$('file').click()
- $('hideTrip').onclick=clearTrip
+ $('hideTrip').onclick=()=>{clearTrip();setLinks(false)}
  for(let b of document.querySelectorAll('.back'))b.onclick=backToPlan
 }
