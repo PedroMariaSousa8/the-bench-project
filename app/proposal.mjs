@@ -27,6 +27,9 @@ function setBefore(b){
 function home(){
   closeMenus();focus=null;angle=0;tilt=.67
   $('pitch').textContent='2D'
+  frameTown(true);resetTarget();refresh()
+}
+function frameTown(apply){
   const card=$('card').getBoundingClientRect()
   const stacked=W<825&&H>560
   const left=stacked?18:card.right+22, right=W-(stacked?18:82)
@@ -35,10 +38,10 @@ function home(){
   for(const [x,y] of data.edge){
     l=min(x,l);r=max(x,r);t=min(y,t);b=max(y,b)
   }
-  Z=clamp(min((right-left)/(r-l),(bottom-top)/((b-t)*cos(tilt))),.012,1)
-  X=(l+r)/2+(W-left-right)/(2*Z)
-  Y=(t+b)/2+(H-top-bottom)/(2*Z*cos(tilt))
-  resetTarget();refresh()
+  minZoom=clamp(min((right-left)/(r-l),(bottom-top)/((b-t)*cos(.67))),.012,1)
+  homeX=(l+r)/2+(W-left-right)/(2*minZoom)
+  homeY=(t+b)/2+(H-top-bottom)/(2*minZoom*cos(.67))
+  if(apply){Z=minZoom;X=homeX;Y=homeY}
 }
 function setLinks(on){
   $('links').checked=on

@@ -18,7 +18,7 @@ function createWorker(source){
  ['engine/map','engine/camera','app/proposal','app/app'].map(n=>read(n+'.mjs')).join('\n').replace('DATA_HERE',fs.readFileSync('data/cascais.gz').toString('base64'))
 new Function(js)
 const config=JSON.parse(read('data/plan.json'))
-const html=read('app/layout.html').replace('/*STYLE*/',()=>read('app/style.css')).replace('/*APP*/',()=>js)
+const html=read('app/layout.html').replace('REGION_IMAGE',fs.readFileSync('assets/region.png').toString('base64')).replace('/*STYLE*/',()=>read('app/style.css')).replace('/*APP*/',()=>js)
 fs.mkdirSync('dist',{recursive:true})
 fs.writeFileSync('dist/index.html',html.replaceAll('N_SITES',config.scenarios[config.recommended].count))
 if(fs.existsSync('assets/cascais.jpg'))fs.copyFileSync('assets/cascais.jpg','dist/cascais.jpg')

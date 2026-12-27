@@ -11,15 +11,25 @@ function invert(x,y){
   let a=(x-W/2)/Z,b=(y-H/2)/(Z*cos(tilt))
   return [X+a*cos(angle)+b*sin(angle),Y-a*sin(angle)+b*cos(angle)]
 }
+let minZoom=.012,homeX=0,homeY=0
 function constrain(){
+  Z=clamp(Z,minZoom,12)
+  // At the widest scale keep the town in view. Release the pan limits as we zoom in.
+  const room=max(0,1-minZoom/Z)
+  const dx=800+room*21000,dy=700+room*24000
+  X=clamp(X,homeX-dx,homeX+dx);Y=clamp(Y,homeY-dy,homeY+dy)
   X=clamp(X,-7820,10870);Y=clamp(Y,-10180,max(3300,200/Z-2100))
-  Z=clamp(Z,.012,12)
+
 }
 function refresh(){constrain();animate()}
 function resize(){
   W=innerWidth;H=innerHeight;dpr=min(2,devicePixelRatio||1)
   canvas.width=fleetCanvas.width=W*dpr;canvas.height=fleetCanvas.height=H*dpr
-  resetTarget();refresh()
+  if(data&&data.edge&&typeof frameTown==='function'){
+    const initial=Z<=minZoom+.00001
+    frameTown(initial&&!editing&&!studying&&!trip)
+  }
+  constrain();resetTarget();refresh()
 }
 function fit(p){
   let l=Infinity,r=-Infinity,t=l,b=r
@@ -28,7 +38,7 @@ function fit(p){
     l=min(l,u);r=max(r,u);t=min(t,v);b=max(b,v)
   }
   let mob=W<680, w=W-(mob?82:230),h=H-(mob?320:235)
-  Z=clamp(min(max(120,w)/max(1,r-l),max(100,h)/max(1,(b-t)*cos(tilt))),.012,3.8)
+  Z=clamp(min(max(120,w)/max(1,r-l),max(100,h)/max(1,(b-t)*cos(tilt))),minZoom,3.8)
   let u=(l+r)/2-(mob?-7:32)/Z,v=(t+b)/2+(mob?68:30)/(Z*cos(tilt))
   X=u*cos(angle)+v*sin(angle);Y=v*cos(angle)-u*sin(angle)
   resetTarget();refresh()

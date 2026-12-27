@@ -155,7 +155,8 @@ footer{bottom:5px}
 #tripView{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
 #tripView span{display:block;margin-top:3px}
 #hideTrip{float:right;width:24px;font-size:20px}
-#terrain{isolation:isolate}
+#terrain{isolation:isolate;background:#85d5d4}
+#region{position:absolute;top:0;left:0;transform-origin:0 0;width:1686px;height:3360px;pointer-events:none}
 #fleet{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:1}
 #map:focus-visible{outline:3px solid var(--violet);outline-offset:-3px}
 #pin{max-height:min(65dvh,465px);overscroll-behavior:contain}

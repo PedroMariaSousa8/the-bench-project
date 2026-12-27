@@ -174,11 +174,17 @@ onmessage=async({data:req})=>{try{
  const w=Math.ceil(W*dpr),h=Math.ceil(H*dpr)
  if(!buffer||buffer.width!==w||buffer.height!==h){
    buffer=new OffscreenCanvas(w,h)
-   c=buffer.getContext('2d',{alpha:false})
+   c=buffer.getContext('2d',{alpha:true})
  }
  c.setTransform(dpr,0,0,dpr,0,0);c.lineJoin='round';c.lineCap='round'
  const g=selected()
+ c.clearRect(0,0,W,H)
+ c.save()
+ c.beginPath()
+ line([[-7828,-10212],[10873,-10212],[10873,3330],[-7828,3330]].map(q=>proj(q)),true)
+ c.clip()
  base(g);model(g)
+ c.restore()
  const image=buffer.transferToImageBitmap()
  postMessage({req,image},[image])
  }catch(e){postMessage({failure:String(e)})}

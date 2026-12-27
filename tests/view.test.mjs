@@ -15,6 +15,8 @@ test('Reset fits the entire municipality and hides the route overlay',()=>{
       animate(){},closeMenus(){},resetTarget(){},setBefore(){}}
     const points=runInNewContext(camera+'\n'+proposal+'\nW=w;H=h;setLinks(true);resetView();data.edge.map(p=>proj(p))',scope)
     assert.equal(elements.links.checked,false)
+    const limit=runInNewContext('Z',scope)
+    assert.equal(runInNewContext('Z=.00001;constrain();Z',scope),limit)
     for(const [x,y] of points){
       assert(x>0&&x<w&&y>65&&y<h&& (x>right||y<top),w+'x'+h+' clipped '+[x,y])
     }

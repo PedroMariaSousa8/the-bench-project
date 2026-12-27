@@ -76,3 +76,13 @@ O resultado intermédio `features.gz` contém o retângulo de estudo e uma marge
 | `N38W010.hgt.gz` | `268122e2b85e3c22cfcebea82c804586198dbaab6f163b88b97a9a161e13a499` |
 
 Para outra autarquia, rever os limites do leitor e os nomes administrativos em `features.cpp`, a ordem das freguesias em `features.mjs`, as escalas e a projeção em `data.mjs`, as quadrículas e a origem do recorte em `terrain.mjs` e as hipóteses locais de acesso e de ocupação residencial. Restaurar o mesmo sistema de coordenadas no mapa e no grafo. Recalcular a comparação com os limites administrativos, as contagens censitárias, os corredores e a sensibilidade aos dados omissos antes de interpretar resultados.
+
+## Contexto fora do concelho
+
+A imagem de enquadramento usa o mesmo extrato do OpenStreetMap, com 24 m por píxel. Contém apenas costa, ocupação do solo e vias simplificadas. Não alimenta o cálculo nem acrescenta bancos ou edifícios à maquete.
+
+```sh
+c++ -DREGIONAL_CONTEXT -O3 -std=c++17 scripts/osm.cpp -lz -o region
+./region portugal-261225.osm.pbf > region.raw.json
+node scripts/region.mjs region.raw.json
+```

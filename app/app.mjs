@@ -242,7 +242,7 @@ function events(){
    if(e.buttons===2||e.shiftKey){angle+=(now[0]-previous[0])*.008;tilt=clamp(tilt+(now[1]-previous[1])*.005,0,1.08);$('pitch').textContent=tilt?'2D':'3D'}
    else{
      let p=invert(...previous)
-     if(now[2]&&previous[2])Z=clamp(Z*now[2]/previous[2],.012,12)
+     if(now[2]&&previous[2])Z=clamp(Z*now[2]/previous[2],minZoom,12)
      let end=invert(...now);X+=p[0]-end[0];Y+=p[1]-end[1]
    }
    previous=now;resetTarget();interact()

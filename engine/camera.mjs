@@ -39,7 +39,7 @@ function changeZoom(f,x=W/2,y=H/2){
   if(!(f>0))return
   anchorX=x;anchorY=y
   if((toZoom-Z)*(f-1)<0)toZoom=Z
-  toZoom=clamp((toZoom||Z)*f,max(.012,Z*.43),min(12,Z*2.35))
+  toZoom=clamp((toZoom||Z)*f,max(minZoom,Z*.43),min(12,Z*2.35))
   interact()
 }
 function moveBy(dx,dy){
@@ -91,10 +91,12 @@ function place(el,p){
   let tx=x-(a*p.W+u*p.H)*.5,ty=y-(b*p.W+v*p.H)*.5
   el.style.transform='matrix('+[a,b,u,v,tx,ty].join(',')+')'
 }
+const region=$('region'),extent={X:7232,Y:1720,W:1686,H:3360,Z:1/24,angle:0,tilt:0}
 const land={X:1500,Y:-3500,W:2640,H:1980,Z:.12,angle:0,tilt:0}
 function makeOverview(){
   overview.width=land.W;overview.height=land.H
-  const g=overview.getContext('2d',{alpha:false})
+  const g=overview.getContext('2d',{alpha:true})
+  g.beginPath();g.rect((land.W/2)+(-7828-land.X)*land.Z,(land.H/2)+(-10212-land.Y)*land.Z,18701*land.Z,13542*land.Z);g.clip()
   g.fillStyle='#efe9dd';g.fillRect(0,0,land.W,land.H)
   g.translate(land.W/2,land.H/2);g.scale(land.Z,land.Z);g.translate(-land.X,-land.Y)
   const path=p=>{g.beginPath();for(let [x,y] of p)g.lineTo(x,y)}
@@ -128,6 +130,7 @@ function receiveFrame({image,req}){
   animate()
 }
 function background(t,moving){
+  place(region,extent)
   place(overview,land)
   for(let i=0;i<2;i++)if(planes[i])place(layers[i],planes[i])
   if(busy||!sceneWorker)return

@@ -21,7 +21,11 @@
 using namespace std;
 using Id = int64_t;
 using Text = string_view;
+#ifdef REGIONAL_CONTEXT
+constexpr double W=-9.57, S=38.32, E=-9.105, N=39.05;
+#else
 constexpr double W=-9.51, S=38.67, E=-9.295, N=38.792;
+#endif
 struct P { double x=0, y=0; };
 int code(P p) {
     return (p.x<W?1:p.x>E?2:0) | (p.y<S?4:p.y>N?8:0);
@@ -279,6 +283,11 @@ struct Decoder {
         Tags t=tags(keys,values);
         auto [key,value]=t.primary();
         if(key.empty()) return;
+#ifdef REGIONAL_CONTEXT
+        if(key=="highway"){
+            if(value!="motorway" && value!="trunk" && value!="primary" && value!="secondary" && value!="tertiary" && value!="residential") return;
+        }else if(key!="natural" && key!="landuse" && key!="leisure" && key!="waterway")return;
+#endif
         string levels(t.floors); char* tail;
         double floors=strtod(levels.c_str(),&tail);
         if(*tail||!isfinite(floors)||floors<0) floors=0;
