@@ -1,0 +1,15 @@
+{
+  "name": "the-bench-project",
+  "version": "3.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {"node":"22.x"},
+  "scripts": {
+    "inputs": "node scripts/inputs.mjs",
+    "plan": "npm run inputs && node model/plan.mjs --diagnostics",
+    "test": "npm run inputs && node --test tests/*.test.mjs",
+    "build": "node build.mjs",
+    "ci": "npm test && npm run build"
+  }
+}

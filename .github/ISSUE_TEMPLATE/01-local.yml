@@ -1,0 +1,44 @@
+name: "Banco ou local a verificar"
+description: "Indicar um banco em falta, um possível duplicado ou uma barreira no passeio."
+title: "[Local] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        O relatório ficará público. Não partilhes dados pessoais, percursos privados ou imagens sem direito de reutilização. Podes responder em português ou inglês.
+  - type: dropdown
+    id: observation
+    attributes:
+      label: O que encontraste?
+      options:
+        - Banco que não aparece no mapa
+        - Possível duplicado
+        - Banco removido, inacessível ou danificado
+        - Obstáculo ou restrição num local proposto
+        - Informação contraditória ou insuficiente
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Local público
+      description: Indica a rua, o lado do passeio e uma referência pública ou coordenadas aproximadas.
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Identificador e versão do plano
+      description: Se existirem, indica o código da proposta ou o identificador do objeto no OpenStreetMap e a versão consultada.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Fonte e data da observação
+      description: Indica se visitaste o local ou consultaste uma fonte pública. Inclui a ligação e as condições de reutilização quando disponíveis. Se desconheces a data, diz isso.
+    validations:
+      required: true
+  - type: textarea
+    id: uncertainty
+    attributes:
+      label: O que ainda é preciso confirmar?
+      description: Descreve a visibilidade, a precisão da localização, o acesso público ou outras dúvidas.

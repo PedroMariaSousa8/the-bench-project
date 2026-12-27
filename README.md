@@ -1,33 +1,48 @@
 # The Bench Project · Cascais
 
-[Explorar o mapa](https://the-bench-project-cascais.vercel.app) · [Relatório técnico](RELATORIO.md) · [Modelo](MODELO.md) · [Evidência](EVIDENCIA.md) · [Dados](DADOS.md) · [Proposta](plan.json)
+[Explore the map](https://the-bench-project-cascais.vercel.app/) · [Relatório em português](docs/RELATORIO.md) · [Mathematical model](docs/MODELO.md) · [Report a location](CONTRIBUTING.md)
 
-**Pedro Maria Sousa · Project Lead**
+Where would an extra bench shorten a long walk without a place to rest? This independent study compares public seating across the municipality of Cascais, Portugal. Select a proposal to inspect the evidence, or trace a walk to compare the longest gap before and after the proposed changes.
 
-Estudo independente de uma rede de descanso pedonal nas quatro freguesias de Cascais. A proposta recomendada identifica 327 locais para inspeção. O mapa abre diretamente no centro, com bancos registados a verde, propostas em coral e ligações a violeta. Seleciona **Concelho** para ver toda a área. **Ver impacto** apresenta os custos, a distribuição, os troços críticos, a comparação das ligações e a exportação em GeoJSON. Os três cenários são cumulativos.
+[![Cascais Bay, with mapped seats and proposed locations along the waterfront](assets/cascais.jpg)](https://the-bench-project-cascais.vercel.app/)
 
-**Avaliar percurso** permite testar uma linha desenhada ou importada em GPX, KML, GeoJSON ou CSV. A comparação usa sempre os mesmos locais do cenário escolhido. Os parâmetros pessoais não alteram a proposta. Os ficheiros são processados localmente. Limites de 15 MB, 120 000 pontos e 150 km no recorte. Usa o menu do título para procurar uma rua. Roda o mapa com Shift e arrasta. Consulta Sobre para conhecer os limites dos dados.
+Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Data credits and terms](docs/DATA-LICENSING.md).
 
-## Construir e reproduzir
+## What the map finds
 
-Com Node.js 22 ou posterior, sem dependências externas, executa `node --test *.test.mjs` e `node build.mjs`. Abre `dist/index.html` num navegador recente. A compilação inclui os dados e os dois processos de trabalho. A distribuição não depende de serviços cartográficos em tempo real.
+The study identifies **329 places to inspect**. The first places to check are P13 and P19 on the Paredão and P95 in Alcabideche. At these three sites, plausible missing seating could account for the entire predicted gain in network coverage.
 
-Para reproduzir os dados, segue [DADOS.md](DADOS.md) e a secção seguinte. Para recalcular o plano executa `node plan.mjs --diagnostics` após gerar `features.gz` e `terrain.gz`. O ficheiro versionado `plan.json` permite validar a publicação sem repetir a otimização. Os testes do antigo gerador em [MATHS.md](MATHS.md) documentam a primeira edição. A aplicação atual usa apenas a função compareRoute para avaliar trajetos pessoais. O compromisso entre objetivos está em [MODELO.md](MODELO.md).
+| Scenario | Added seats | Indicative capital | Network within local rest threshold |
+| --- | ---: | ---: | ---: |
+| Mapped inventory | 0 | €0 | 0.86% |
+| First phase | 100 | €100,000 | 1.67% |
+| Recommended | 329 | €329,000 | 4.23% |
+| Extended | 800 | €800,000 | 8.63% |
 
-## Reproduzir os dados
+On the studied Cascais to Estoril section, the longest gap falls from 907 to 240 metres. Only three of the 24 studied routes meet the full continuity test after the proposed changes. Physical access, available width and permission to install remain open questions at every site. This is an independent planning study with no municipal approval.
 
-Dados © [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright), sob [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), obtidos através da [Geofabrik](https://download.geofabrik.de/europe/portugal.html). O ficheiro `cascais.gz` é a base de dados derivada, comprimida com gzip. O código e a documentação têm licença MIT.
+## Como ler o mapa
 
-O extrato de origem foi `portugal-261225.osm.pbf`. Para reconstruir a base com o mesmo extrato, usa um compilador C++17 e zlib.
+Os círculos verdes com um banco representam registos cartográficos. O sinal de mais identifica uma proposta. Procura uma referência como P13 para consultar as incertezas do local. Desenha ou importa um percurso para comparar os troços sem descanso. Os teus percursos são processados no dispositivo. A falta de um registo no mapa não prova que falte um banco na rua.
+
+## How locations are chosen
+
+The model checks 246 mapped seats against a pedestrian graph. It screens for likely duplicates and treats 484 indications of seating at other facilities separately. It ranks eligible sites by their contribution to connected routes, territorial representation and additional coverage, then compares budgets along the resulting curve. Alternative inventories test sensitivity to missing observations.
+
+- [Data and provenance](docs/DADOS.md) · [Inventory verification](docs/VERIFICACAO.md) · [Research and standards](docs/EVIDENCIA.md)
+- [Objective, constraints and validation](docs/MODELO.md) · [Machine-readable results](data/plan.json) · [Boat geometry](docs/BARCOS.md)
+
+## Run locally
+
+Use Node.js 22 from the repository root. No API key or package installation is required.
 
 ```sh
-c++ -O3 -std=c++17 osm.cpp -lz -o osm
-./osm portugal-261225.osm.pbf > raw.json
-./osm --boundary portugal-261225.osm.pbf > boundary.json
-node prepare.mjs
-node build.mjs
+npm run ci
+npm run plan
 ```
 
-O recorte cobre as longitudes −9,510 a −9,295 e latitudes 38,670 a 38,792. A contagem municipal usa o anel principal da [relação 5400889](https://www.openstreetmap.org/relation/5400889). Excluem-se bancos com acesso marcado como privado ou proibido. O leitor usa geometrias de vias individuais para os elementos de contexto, sem reconstruir todos os multipolígonos. A linha da costa e os percursos guardados dependem deste extrato. Se o substituíres, verifica também a data, os percursos e os testes de referência.
+Open `dist/index.html` in a recent browser. The second command reproduces the model and rewrites `data/plan.json`. Run `npm run build` to embed a changed plan.
 
-As coordenadas locais usam uma aproximação plana centrada em 38,7° N, 9,42° O, com 86 986 m por grau de longitude e 111 010 m por grau de latitude. A codificação dos traçados guarda diferenças em decímetros. A dos bancos conserva centímetros, sem pressupor uma precisão equivalente no terreno.
+**Project Lead** · Pedro Maria Sousa
+
+[Contribute](CONTRIBUTING.md) · [Cite](CITATION.cff) · [Code and original prose](LICENSE) · [Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)

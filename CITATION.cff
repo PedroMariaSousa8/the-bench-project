@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+type: software
+message: "Please cite the software version used in your analysis and credit the underlying datasets separately."
+title: "The Bench Project"
+authors:
+  - family-names: "Sousa"
+    given-names: "Pedro Maria"
+version: "3.0.0"
+date-released: "2026-12-27"
+repository-code: "https://github.com/PedroMariaSousa8/the-bench-project"
+url: "https://the-bench-project-cascais.vercel.app/"
+license: MIT
+abstract: >-
+  Open-source software for evaluating the distribution of public seating
+  in Cascais, Portugal. It compares investment scenarios on a pedestrian
+  network and lets residents inspect proposed locations and walking routes.
+keywords:
+  - pedestrian accessibility
+  - public seating
+  - network analysis
+  - Cascais

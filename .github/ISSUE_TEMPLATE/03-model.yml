@@ -1,0 +1,32 @@
+name: "Model or reproducibility question"
+description: "Challenge a parameter, compare a result or report a problem rebuilding the data."
+title: "[Model] "
+body:
+  - type: markdown
+    attributes:
+      value: "Podes responder em português ou inglês. Include public data only."
+  - type: input
+    id: revision
+    attributes:
+      label: Release, model version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: finding
+    attributes:
+      label: Which calculation or assumption needs review?
+      description: Identify the metric, units, affected route or parish and the investment scenario.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence or reproduction steps
+      description: Include source links, data versions, relevant commands or an independent calculation.
+    validations:
+      required: true
+  - type: textarea
+    id: consequences
+    attributes:
+      label: Effect on the recommendation
+      description: Which residents, routes or costs might be affected? State any remaining uncertainty.

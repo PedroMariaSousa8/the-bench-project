@@ -1,0 +1,35 @@
+name: "Map or accessibility problem"
+description: "Report an interaction, rendering, keyboard or route import problem."
+title: "[Map] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security concerns, follow SECURITY.md. Leave personal tracks and identifying screenshots out of public reports.
+        Podes responder em português ou inglês.
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment
+      description: Include the live URL or commit, browser version, operating system and input device.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can someone reproduce the problem?
+      description: Start from a fresh map. Include the scenario and relevant layers or settings.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behaviour
+      description: What happened, and what did it prevent you from doing?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional evidence
+      description: Include a short recording or a cropped capture only if it is safe to share.
