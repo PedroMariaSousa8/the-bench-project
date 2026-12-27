@@ -1,0 +1,112 @@
+let choice=plan.recommended,sites=[],scenario,trip=null,studying=false,trace=null
+let activeIds=new Set(),newIds=new Set(),beforeMode=false
+const money=n=>Math.round(n).toLocaleString('pt-PT')+' €'
+const num=n=>n.toLocaleString('pt-PT',{maximumFractionDigits:2})
+const pct=n=>num(n)+' %'
+const phone=()=>W<671
+const segmentButtons=[...document.querySelectorAll('.segments button')]
+function selectScenario(i){
+  choice=i;scenario=plan.scenarios[i];sites=plan.sites.slice(0,scenario.count)
+  segmentButtons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  $('sitesN').textContent=scenario.count;$('benchesN').textContent=plan.source.existing
+  $('capex').textContent=money(scenario.capital)
+  setBefore(false)
+  if(studying)solve()
+  else refresh()
+}
+function setBefore(b){
+  beforeMode=b
+  $('showNew').checked=!b
+  $('now').setAttribute('aria-pressed',String(b))
+  $('now').textContent=b?'Ver proposta':'Ver antes'
+  $('sitesN').parentElement.style.opacity=b?'.48':'1'
+  $('before').textContent=b?'Ver propostas':'Ver antes'
+  refresh()
+}
+function home(){
+  focus=null;angle=.69;tilt=.67;X=49;Y=245
+  Z=min(W/800,H/515)
+  if(phone()){Z=W/575;X=8+sin(angle)*95/Z;Y=201+cos(angle)*95/Z}
+  $('pitch').textContent='2D';resetTarget();refresh()
+}
+function allTown(){
+  closeMenus();focus=null;angle=0
+  fit(data.edge)
+  if(phone())Z=max(.021,(W-28)/16800)
+  else Z=min(Z,(H-160)/11400)
+  resetTarget();refresh()
+}
+function displayTrip(t){
+  $('study').close();closeMenus();endEdit()
+  trip=t;studying=false;focus=null;angle=0
+  $('links').checked=true;$('gaps').checked=true
+  $('municipal').hidden=false;$('readout').hidden=true
+  $('tripName').textContent=t.name;$('tripView').hidden=false
+  tripStats();fit(t.points)
+}
+function tripStats(){
+ if(!trip)return
+ let now=trip.stats[0],after=trip.stats[choice+1]
+ $('tripGap').textContent='Maior intervalo · '+metres(now.maxGap)+' → '+metres(after.maxGap)
+ $('tripMore').textContent=after.bad?(after.bad===1?'1 intervalo':after.bad+' intervalos')+' acima do limite local.':'Cumpre os limites locais no modelo.'
+}
+function clearTrip(){trip=null;$('tripView').hidden=true;refresh()}
+function study(){
+  closeMenus()
+  const b=plan.baseline,s=scenario
+  $('scenarioName').textContent=s.name
+  $('studyText').textContent='Com '+num(s.count)+' novos bancos, a extensão de rede com acesso próximo a um lugar de descanso passaria de '+num(b.covered)+' para '+num(s.covered)+' km, num total de '+num(plan.length)+' km.'
+  function table(id,rows){
+    const t=document.createElement('table')
+    rows.forEach((row,i)=>{const tr=t.insertRow();for(let value of row){let cell=document.createElement(i?'td':'th');cell.textContent=value;tr.append(cell)}})
+    $(id).replaceChildren(t)
+  }
+  table('metrics',[['Indicador','Atual','Proposta'],
+    ['Rede coberta',pct(b.coverage),pct(s.coverage)],['Residentes estimados',num(b.population),num(s.population)],
+    ['Com 65 ou mais anos',num(b.seniors),num(s.seniors)],['Ligações contínuas',b.continuous+' / '+plan.corridors.length,s.continuous+' / '+plan.corridors.length],
+    ['Intervalo médio',metres(b.meanGap),metres(s.meanGap)],['Maior intervalo',metres(b.maxGap),metres(s.maxGap)],
+    ['Intervalos acima de 200 m',b.gaps,s.gaps],['Iniciais resolvidos',0,s.resolved],['Excesso além de 200 m',metres(b.excess),metres(s.excess)]])
+  $('risk').textContent='Na rede, medimos a proximidade até metade do intervalo local, em distância ajustada. Estimámos residentes à entrada na rede, a partir de edifícios e totais por freguesia. Não contamos a distância da porta à rua. Os intervalos referem-se às ligações estudadas, com alguns troços em comum. Dividir um intervalo longo pode aumentar a contagem.'
+  table('districts',[['Freguesia','Novos','Cobertura'],...s.distribution.map(a=>[a.parish,a.count,pct(a.coverage)])])
+  $('costs').textContent=money(s.capital)+' de investimento e '+money(s.annual)+' de manutenção anual. A 20 anos, com uma substituição, estimam-se '+money(s.total)+' sem IVA. A estimativa por banco é de 1 000 € na instalação. As obras necessárias podem alterar este valor.'
+  const box=$('trips');box.replaceChildren()
+  for(let t of plan.corridors){
+    let el=document.createElement('button'),v=document.createElement('span')
+    el.textContent=t.name;v.textContent=metres(t.stats[0].maxGap)+' → '+metres(t.stats[choice+1].maxGap)
+    el.append(v);el.onclick=()=>displayTrip(t);box.append(el)
+  }
+  $('study').showModal();$('study').scrollTop=0
+}
+function exportPlan(){
+ const features=sites.map(({x,y,...rest})=>({type:'Feature',properties:{...rest,cenario:scenario.name,versao:plan.version,vistoriado:false},geometry:{type:'Point',coordinates:geo([x,y])}}))
+ saveJSON(features,'proposta-cascais-'+scenario.count+'.geojson')
+}
+function saveJSON(features,name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features,credit:'© OpenStreetMap contributors ODbL 1.0, Mapzen EU-DEM, INE 2021'})],{type:'application/geo+json'}))
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+function siteText(p,text){
+ text('strong','Proposta '+p.id)
+ text('small','Prioridade '+p.rank+' de '+scenario.count+' · '+money(p.cost))
+ text('p',(p.street?p.street+' · ':'')+p.parish)
+ text('p',p.reason+(p.corridor?' · '+p.corridor:'')+'. '+(p.context||'Zona corrente')+' · intervalo de referência de '+p.limit+' m.')
+ text('p',(p.nearest!=null?'Banco anterior mais próximo na rede a '+metres(p.nearest)+'. ':'Sem distância anterior confirmada. ')+metres(p.gain)+' de cobertura adicional nesta fase.')
+ if(p.population)text('p','Mais cerca de '+num(Math.round(p.population))+' residentes no modelo.')
+ if(p.grade!=null)text('p','Declive regional estimado de '+num(Math.round(p.grade))+' %.')
+ text('p',p.confidence+'. Verificar no terreno a passagem livre, os acessos e a existência de bancos.')
+}
+function wireProposal(){
+ segmentButtons.forEach((b,j)=>b.onclick=()=>{selectScenario(j);tripStats()})
+ $('now').onclick=()=>setBefore(!beforeMode)
+ $('impactBtn').onclick=$('impact').onclick=study
+ $('whole').onclick=allTown
+ $('closeStudy').onclick=()=>$('study').close()
+ $('science').onclick=()=>{$('study').close();$('method').click()}
+ $('download').onclick=exportPlan
+ $('keys').onclick=()=>$('layersBtn').click()
+ $('audit').onclick=begin
+ $('loadfile').onclick=()=>$('file').click()
+ $('hideTrip').onclick=clearTrip
+ for(let b of document.querySelectorAll('.back'))b.onclick=backToPlan
+}

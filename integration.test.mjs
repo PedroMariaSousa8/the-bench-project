@@ -31,3 +31,15 @@ test('Importação de percursos',()=>{
  assert.throws(()=>importTrack('foo','f.json'))
  assert.throws(()=>importTrack('12,23\n-900,0','p.csv'))
 })
+
+import {compareRoute} from './maths.mjs'
+test('Um percurso avalia locais fixos e nunca cria bancos',()=>{
+ const path=[[0,0],[400,0]],existing=[{id:7,x:100,y:1}]
+ const seats=Object.freeze([Object.freeze({id:'P1',x:200,y:2}),Object.freeze({id:'P2',x:240,y:24})])
+ const a=compareRoute(path,existing,seats)
+ assert.deepEqual(a.proposed.map(p=>p.id),['P1'])
+ assert.equal(Math.max(...a.after.map(v=>v.length)),200)
+ assert.equal(compareRoute(path,existing,[]).proposed.length,0)
+ assert.equal(compareRoute(path,existing,seats,{reach:30}).proposed.length,2)
+ assert.equal(Math.max(...compareRoute(path,existing,seats,{backup:true}).after.map(v=>v.length)),300)
+})

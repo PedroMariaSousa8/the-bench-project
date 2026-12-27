@@ -1,41 +1,18 @@
 # The Bench Project · Cascais
 
-Qual é a maior distância que uma pessoa tem de percorrer a pé sem encontrar um banco?
+[Explorar o mapa](https://the-bench-project-cascais.vercel.app) · [Relatório técnico](RELATORIO.md) · [Modelo](MODELO.md) · [Evidência](EVIDENCIA.md) · [Dados](DADOS.md) · [Proposta](plan.json)
 
-Este mapa tridimensional permite comparar a distribuição dos bancos cartografados com uma proposta de novos locais de descanso. A unidade de análise é o percurso de uma pessoa, medido ao longo do caminho. A distância em linha reta entre dois bancos pode ocultar um grande desvio.
+**Pedro Maria Sousa · Project Lead**
 
-**Direção do projeto (Project Lead)** · Pedro Maria Guedes de Sousa
+Estudo independente de uma rede de descanso pedonal nas quatro freguesias de Cascais. A proposta recomendada identifica 327 locais para inspeção. O mapa abre diretamente no centro, com bancos registados a verde, propostas em coral e ligações a violeta. Seleciona **Concelho** para ver toda a área. **Ver impacto** apresenta os custos, a distribuição, os troços críticos, a comparação das ligações e a exportação em GeoJSON. Os três cenários são cumulativos.
 
-[Modelo matemático e demonstração](MATHS.md) · [Critérios de acessibilidade e fontes](CRITERIOS.md) · [Licença](LICENSE)
+**Avaliar percurso** permite testar uma linha desenhada ou importada em GPX, KML, GeoJSON ou CSV. A comparação usa sempre os mesmos locais do cenário escolhido. Os parâmetros pessoais não alteram a proposta. Os ficheiros são processados localmente. Limites de 15 MB, 120 000 pontos e 150 km no recorte. Usa o menu do título para procurar uma rua. Roda o mapa com Shift e arrasta. Consulta Sobre para conhecer os limites dos dados.
 
-## Explorar
+## Construir e reproduzir
 
-- No menu The Bench Project, escolhe um percurso, procura uma rua ou visita outra zona do concelho.
-- Os símbolos verdes representam bancos mapeados. Os sinais de adição em coral representam propostas para o percurso selecionado. Um número junto ao símbolo indica um grupo de bancos próximos.
-- Seleciona o maior intervalo para comparar o cenário atual com o proposto. Altera a distância máxima entre pausas, a tolerância lateral ou o requisito de encosto. Podes excluir individualmente um banco e voltar a incluí-lo.
-- Com a opção de reserva, o programa avalia a indisponibilidade de um banco de cada vez. Um banco que apareça em várias passagens fica indisponível em todas elas.
-- Desenha livremente ou segue a rede de ruas e caminhos. Usa Shift e arrasta para rodar e inclinar a maquete. A bússola orienta a vista para norte. O botão 2D mostra a planta.
-- Importa um percurso contínuo em GPX, KML, GeoJSON ou CSV, em WGS84. No CSV sem cabeçalho, usa longitude seguida de latitude. Limites de 15 MB, 120 000 pontos e 150 km na área cartografada.
-- Exporta a linha e os locais em GeoJSON. O ficheiro contém coordenadas precisas. Revê o conteúdo antes de o partilhares.
+Com Node.js 22 ou posterior, sem dependências externas, executa `node --test *.test.mjs` e `node build.mjs`. Abre `dist/index.html` num navegador recente. A compilação inclui os dados e os dois processos de trabalho. A distribuição não depende de serviços cartográficos em tempo real.
 
-Os dados de percurso ficam no navegador. A aplicação funciona sem chaves de serviços externos, sem contas e sem pedidos de geolocalização.
-
-## Interpretar o resultado
-
-Em 25 de dezembro de 2026, o extrato contém **245 nós de banco elegíveis na área continental do concelho de Cascais**. Inclui-se uma margem dos concelhos vizinhos para mostrar a continuidade das ruas. Uma ausência no mapa pode ser uma omissão do inventário. A distância padrão de 50 m é ajustável e deriva de uma recomendação britânica para zonas pedonais muito frequentadas. A tolerância lateral inicial de 12 m é uma hipótese de trabalho.
-
-A simulação pressupõe descanso à partida e à chegada. As posições propostas indicam a distância ao longo do percurso, sujeita à validação do local. Um banco próximo pode estar do outro lado de uma estrada ou de uma vedação. A rede, tratada como bidirecional, pode incluir escadas e vias sem passeios. As alturas são estimadas a partir de pisos ou de valores ilustrativos. A maquete não modela o relevo. O resultado não certifica condições de circulação, segurança ou acessibilidade.
-
-## Execução local
-
-Com Node.js 22 ou posterior, sem instalar dependências, executa na raiz do repositório
-
-```sh
-node --test *.test.mjs
-node build.mjs
-```
-
-Abre `dist/index.html` num navegador recente. O ficheiro inclui o mapa comprimido e pode ser copiado para outro dispositivo. A vista ortográfica é calculada em `map.mjs`, o encaminhamento A* em `routing.mjs` e a análise dos intervalos em `maths.mjs`. Os traçados são aproximados à rede até 60 m no modo automático. O desenho livre não faz esse ajuste.
+Para reproduzir os dados, segue [DADOS.md](DADOS.md) e a secção seguinte. Para recalcular o plano executa `node plan.mjs --diagnostics` após gerar `features.gz` e `terrain.gz`. O ficheiro versionado `plan.json` permite validar a publicação sem repetir a otimização. Os testes do antigo gerador em [MATHS.md](MATHS.md) documentam a primeira edição. A aplicação atual usa apenas a função compareRoute para avaliar trajetos pessoais. O compromisso entre objetivos está em [MODELO.md](MODELO.md).
 
 ## Reproduzir os dados
 

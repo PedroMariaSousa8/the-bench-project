@@ -4,3 +4,9 @@ raw.json
 boundary.json
 *.osm.pbf
 .DS_Store
+features
+features.raw.json
+features.gz
+trial.html
+safari.html
+*.log

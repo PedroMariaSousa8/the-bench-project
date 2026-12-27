@@ -100,3 +100,62 @@ footer{bottom:5px}
  #report .light{font-size:12px}
 }
 @media(max-height:420px){aside{gap:2px}aside button{height:31px}}
+#terrain,#terrain canvas{position:absolute;inset:0 auto auto 0;pointer-events:none;transform-origin:0 0}
+#terrain{overflow:hidden;width:100vw;height:100dvh}
+#terrain canvas{will-change:transform}
+#map{position:relative;z-index:1}
+#municipal h1{font-size:30px}
+#now{font-size:13px;height:33px;padding:0 12px;flex:none}
+#now[aria-pressed=true]{color:white;background:var(--violet)}
+.segments{display:flex;padding:3px;margin:15px 0;background:#eeeae0;border-radius:11px}
+.segments button{flex:1;padding:8px;font-size:13px;letter-spacing:-.02em;border-radius:9px}
+.segments button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 5px #31271a22;color:var(--violet)}
+.balance,.balance span,#impact,#keys,.refs{display:flex;align-items:center}
+.balance{gap:15px;justify-content:space-between;font-size:14px;letter-spacing:-.02em}
+.balance span{gap:4px}.balance svg{width:20px;stroke-width:3}
+#impact{width:100%;margin:12px 0;padding:12px 0 0;border-top:1px solid var(--line);font-size:14px;font-weight:450}
+#impact b{margin-left:auto;font-size:16px}#impact svg{transform:rotate(-90deg);width:15px}
+#impact:hover,#keys:hover{background:none;color:var(--violet)}
+#impactBtn,#audit{font-size:14px}
+#keys{margin:12px auto -3px;font-size:11.5px;font-weight:500;gap:6px;color:#56505a}
+#keys i{width:16px;height:4px;background:var(--violet);border-radius:4px}
+#keys em{width:10px;height:10px;border:2px solid #aa670d;border-radius:50%;margin-left:7px}
+#study{max-width:min(565px,94vw)}
+#closeStudy,.pinclose{border-radius:9px;padding:6px;background:#eeeae0}
+#study table{width:100%;font-size:14px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#study td,#study th{padding:9px 0;border-bottom:1px solid var(--line);text-align:right}
+#study :is(td,th):first-child{text-align:left}
+#study td:last-child{font-weight:650;color:var(--violet)}
+#trips button{width:100%;text-align:left;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+#trips span{white-space:nowrap;font-size:12px;font-weight:500}
+#pin{width:min(290px,94vw);max-width:94vw;transform:none;max-height:70dvh;overflow:auto}
+#pin strong{font-size:17px}
+#pin small{display:block;color:#9e3b2e}
+#pin .pinclose{position:absolute;top:10px;right:9px;font-size:17px;width:28px;height:28px}
+#pin strong{display:block;padding-right:25px}
+#pin .link{margin:5px 0}
+#legend{max-height:68dvh;overflow:auto}
+#loadfile{flex:0 0 40px}
+.back{font-size:13px;margin:0 0 10px}
+.refs{flex-wrap:wrap;gap:12px;font-size:13px}
+#details[aria-expanded=true]{background:var(--violet);color:white}
+@media(min-width:671px){#card{width:364px}}
+@media(max-width:670px){
+nav .github{display:none}#card{width:min(346px,calc(100vw - 72px))}
+#municipal h1{font-size:25px}.segments{margin:10px 0}
+.segments button{font-size:12px;padding:8px 4px}
+.balance{font-size:12px;gap:4px}.balance span{gap:2px}.balance svg{width:15px}
+#impact{font-size:12px;padding-top:8px;margin:10px 0}#impact b{font-size:14px}
+#keys{font-size:10px;margin-top:8px}
+#study,dialog{padding:17px}#trips button{flex-wrap:wrap}
+#impactBtn,#audit{font-size:13px}
+}
+@media(max-width:375px){#whole{display:none}.balance{flex-wrap:wrap}.segments button{font-size:11px}#keys{font-size:9px}}
+@media(prefers-reduced-motion:no-preference){
+#places,#legend,#pin,#study[open],#info[open],#editor,#readout,#municipal,#report{animation:appear .15s cubic-bezier(.25,.8,.25,1)}
+@keyframes appear{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#tripView{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13px}
+#tripView span{display:block;margin-top:3px}
+#hideTrip{float:right;width:24px;font-size:20px}

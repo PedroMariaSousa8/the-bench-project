@@ -1,3 +1,5 @@
+> Arquivo da primeira versão. A proposta municipal atual está em [MODELO.md](MODELO.md).
+
 # Distância a pé entre oportunidades de descanso
 
 O cálculo responde a duas perguntas. Qual é a maior distância que uma pessoa percorre sem encontrar um assento identificado? Onde se poderiam acrescentar bancos para que essa distância não ultrapassasse o limite escolhido?

@@ -1,3 +1,5 @@
+> Arquivo da primeira versão. A proposta municipal atual está em [MODELO.md](MODELO.md).
+
 # Distância entre bancos nos percursos pedonais de Cascais
 
 **Quando uma pessoa se levanta de um banco, quanto tem de andar até poder voltar a sentar-se?** Para responder, mede-se a distância ao longo do caminho que a pessoa consegue percorrer. Um banco do outro lado de uma vedação pode estar a poucos metros em linha reta e exigir um desvio considerável.

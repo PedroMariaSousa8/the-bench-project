@@ -29,10 +29,44 @@ function collapsed(open){
  $('card').scrollTop=0
 }
 function showReport(){collapsed($('report').hidden)}
+let rpcId=0,revision=0,sentPath=null,seq=0,solving=false,pending=false,readyRoutes=false
+const waiting=new Map()
+function request(args){
+ return new Promise((resolve,reject)=>{
+  const id=++rpcId
+  waiting.set(id,{resolve,reject});routeThread.postMessage({...args,id})
+ })
+}
+routeThread.onmessage=({data:r})=>{
+ if(r.ready){readyRoutes=true;return}
+ const p=waiting.get(r.id)
+ if(!p)return
+ waiting.delete(r.id)
+ if(r.error)p.reject(Error(r.error));else p.resolve(r.value)
+}
 function solve(){
+ if(!studying){refresh();return}
+ seq++
+ if(solving){pending=true;return}
+ update(seq)
+}
+async function update(run){
+ solving=true
+ const backup=visible('backup')
  limit=+$('limit').value
- let reach=parseInt($('reach').value),backup=visible('backup')
- result=analyse(path,data.benches.filter(b=>!excluded.has(b.id)&&(!visible('backrest')||b.back==='yes')),{limit,reach,backup})
+ $('limtxt').textContent=limit+' m'
+ $('save').disabled=true
+ const args={sites,benches:data.benches.filter(b=>!excluded.has(b.id)&&(!visible('backrest')||b.back==='yes')),
+  revision,params:{reach:parseInt($('reach').value),backup}}
+ if(sentPath!==path){args.track=path;sentPath=path}
+ try{
+   let value=await request(args)
+   if(run!==seq||!studying)return
+   result=value
+   activeIds=new Set(value.existing.map(a=>a.id));newIds=new Set(value.proposed.map(a=>a.id))
+   $('save').disabled=false
+ }catch(e){msg(e.message);return}
+ finally{solving=false;if(pending){pending=false;update(seq)}}
  const {length,existing,proposed,before,after}=result
  $('routeName').textContent=nameOfRoute
  $('distance').textContent=metres(length)
@@ -57,25 +91,29 @@ function go(pathIn,name,detail=false){
  if(pathIn.length<2||len(pathIn)<.1)throw Error('O percurso é demasiado curto.')
  if(!pathIn.every(contains))throw Error('O percurso sai da área cartografada de Cascais. Importa apenas o troço local.')
  if(pathIn.length>120000||len(pathIn)>150000)throw Error('Divide o percurso em troços até 150 km e 120 000 pontos.')
- path=pathIn;nameOfRoute=name;focus=null;closeMenus();endEdit()
+ path=pathIn;nameOfRoute=name;focus=null;closeMenus();studying=true;clearTrip();endEdit()
+ $('municipal').hidden=true;$('readout').hidden=false
+ setBefore(false)
  $('showPath').checked=$('showNew').checked=$('showBench').checked=true
- solve();collapsed(detail);fit(path)
+ solve();collapsed(detail&&!phone());fit(path)
 }
-function walk(index){
- let [name,pts]=walks[index],p=[]
- for(let i=1;i<pts.length;i++){
-   let line=network.route(pts[i-1],pts[i])
-   if(!line)return go(pts,name)
-   p.push(...line)
- }
- angle=index===0?.69:index===2?.55:0
- go(p,name)
- if(index===0){Z=min(Z,W/800,H/515);X=49;Y=245;if(W<670){Z=W/575;X=8+Math.sin(angle)*85/Z;Y=201+Math.cos(angle)*85/Z}refresh()}
+async function walk(index){
+ let [name,pts]=walks[index]
+ if(!readyRoutes)return msg('A preparar os caminhos. Tenta novamente dentro de instantes.')
+ try{
+   let p=await request({waypoints:pts})
+   angle=index===0?.69:index===2?.55:0
+   go(p,name)
+ }catch(e){msg(e.message)}
+}
+function backToPlan(){
+ seq++;studying=false;clearTrip();closeMenus();endEdit();setBefore(false)
+ $('municipal').hidden=false;$('readout').hidden=true
 }
 function begin(){
- closeMenus();focus=null;draft=[];legs=[];editing=true
- $('readout').hidden=true;$('editor').hidden=false
- canvas.classList.add('edit');editReadout()
+ closeMenus();focus=null;draft=[];legs=[];editing=true;clearTrip()
+ $('municipal').hidden=true;$('readout').hidden=true;$('editor').hidden=false
+ canvas.style.cursor='';canvas.classList.add('edit');editReadout()
 }
 function editReadout(){
  $('tip').textContent=draft.length?'Marca o próximo ponto. Arrasta para deslocar o mapa.':'Marca o ponto de partida no mapa.'
@@ -84,14 +122,19 @@ function editReadout(){
  refresh()
 }
 function endEdit(){
- editing=false;$('readout').hidden=false;$('editor').hidden=true;canvas.classList.remove('edit');refresh()
+ editing=false;$('municipal').hidden=studying;$('readout').hidden=!studying;$('editor').hidden=true;canvas.classList.remove('edit');refresh()
 }
-function appendPoint(p){
+let appending=false
+async function appendPoint(p){
+ if(appending)return
  if(!contains(p))return msg('Escolhe um ponto dentro da área de Cascais.')
  let next=[p]
  if(visible('snap')){
    let start=draft.at(-1)||p
-   next=network.route(start,p)
+   if(!readyRoutes)return msg('A preparar os caminhos. Tenta novamente dentro de instantes.')
+   appending=true
+   try{next=await request({waypoints:[start,p]})}catch(e){return msg(e.message)}finally{appending=false}
+   if(!editing)return
    if(!next)return msg('Sem ligação próxima. Escolhe outro ponto ou desativa «Seguir ruas e caminhos».')
    if(draft.length&&next.length<2)return msg('Escolhe outro ponto para continuar.')
  }
@@ -105,43 +148,51 @@ function choices(){
    if(f)el.onclick=f;else el.className='kicker'
    wrap.append(el)
  }
- if(!q){item('Percursos');walks.forEach(([n],i)=>item(n,()=>walk(i)));item('Localidades')}
+ if(!q){item('Proposta');item('Ver todo o concelho',allTown);item('Ligações e investimento',study);item('Percursos');walks.forEach(([n],i)=>item(n,()=>walk(i)));item('Localidades')}
  let hits=towns.map(([n,x,y])=>[n,...xy([x,y])])
  if(q)hits=hits.concat(data.names).filter(([n])=>clean(n).includes(q)).sort((a,b)=>clean(a[0]).indexOf(q)-clean(b[0]).indexOf(q))
  if(!hits.length)item('Sem resultados')
  for(let [n,x,y] of hits.slice(0,40))item(n,()=>{
-  focus=[X=x,Y=y];angle=0;Z=q?1.8:.95;closeMenus();refresh()
+  focus=[X=x,Y=y];angle=0;Z=q?1.8:.95;resetTarget();closeMenus();refresh()
  })
 }
 function pointInfo(h){
  let box=$('pin');box.replaceChildren()
  const text=(tag,s)=>{let el=document.createElement(tag);el.textContent=s;box.append(el);return el}
- let p=h.proposal||h.list[0],pos=geo([p.x,p.y])
- text('strong',h.proposal?'Banco proposto':h.list.length===1?'Banco mapeado':h.list.length+' bancos próximos')
- if(h.proposal)text('p',metres(p.s)+' desde a partida. Local a verificar no terreno.')
- else if(h.list.length>1)text('p','Aproxima o mapa para distinguir os locais.')
- else text('p',p.back==='yes'?'Com encosto':p.back==='no'?'Sem encosto':'Encosto sem informação')
- let a=text('a',pos[1].toFixed(5)+', '+pos[0].toFixed(5)+' ↗')
- a.href='https://www.openstreetmap.org/'+(h.proposal?'?mlat='+pos[1]+'&mlon='+pos[0]:'node/'+p.id)
- a.target='_blank';a.rel='noopener'
- if(h.list?.length===1){
-   const b=text('button',excluded.has(p.id)?'Repor no cálculo':'Excluir do cálculo')
-   b.className='link'
-   b.onclick=()=>{if(excluded.has(p.id))excluded.delete(p.id);else excluded.add(p.id);solve()}
+ const close=text('button','×')
+ close.className='pinclose';close.setAttribute('aria-label','Fechar');close.onclick=()=>box.hidden=true
+ function action(label,fn){let b=text('button',label);b.className='link';b.onclick=fn}
+ if(h.gap){
+   const t=h.gap,v=t.stats[beforeMode?0:choice+1]
+   text('strong',t.name);text('p','Intervalo acima de 200 m. O maior desta ligação mede '+metres(v.maxGap)+'.')
+   action('Ver ligação',()=>displayTrip(t))
+ }else{
+   let p=h.proposal||h.list[0],pos=geo([p.x,p.y])
+   if(h.proposal)siteText(p,text)
+   else{
+     text('strong',h.list.length===1?'Banco mapeado':h.list.length+' bancos próximos')
+     text('p',p.back==='yes'?'Com encosto':p.back==='no'?'Sem encosto':'Encosto sem informação')
+   }
+   let a=text('a',pos[1].toFixed(5)+', '+pos[0].toFixed(5)+' ↗')
+   a.href='https://www.openstreetmap.org/'+(h.proposal?'?mlat='+pos[1]+'&mlon='+pos[0]:'node/'+p.id)
+   a.target='_blank';a.rel='noopener'
+   if(!h.proposal&&h.list.length===1&&studying){
+     action(excluded.has(p.id)?'Repor no cálculo':'Excluir do cálculo',()=>{
+       if(excluded.has(p.id))excluded.delete(p.id);else excluded.add(p.id)
+       revision++;box.hidden=true;solve()
+     })
+   }
+   if(h.list.length>1)action('Aproximar o grupo ('+h.list.length+')',()=>{X=p.x;Y=p.y;Z=min(12,Z*2.6);resetTarget();refresh()})
  }
- if(h.list?.length>1){
-   const b=text('button','Aproximar')
-   b.className='link'
-   b.onclick=()=>{X=p.x;Y=p.y;Z*=2.6;refresh()}
- }
- box.style.left=clamp(h.x,124,W-124)+'px';box.style.top=max(217,h.y-23)+'px';box.hidden=false
+ box.hidden=false
+ const bw=box.offsetWidth,bh=box.offsetHeight
+ box.style.left=clamp(h.x+bw+26<W?h.x+20:h.x-20-bw,10,W-bw-10)+'px'
+ box.style.top=clamp(h.y-bh/2,phone()?57:79,H-bh-12)+'px'
 }
 function exportResult(){
- let features=[{type:'Feature',properties:{nome:nameOfRoute,limite_m:limit,alcance_m:parseInt($('reach').value),reserva:visible('backup'),encosto:visible('backrest'),excluidos:[...excluded],antes_m:maxGap(result.before),depois_m:maxGap(result.after),fonte:'© OpenStreetMap contributors, ODbL 1.0, 2026-12-25'},geometry:{type:'LineString',coordinates:path.map(geo)}}]
+ let features=[{type:'Feature',properties:{nome:nameOfRoute,cenario:scenario.name,versao:plan.version,limite_m:limit,alcance_m:parseInt($('reach').value),reserva:visible('backup'),encosto:visible('backrest'),excluidos:[...excluded],antes_m:maxGap(result.before),depois_m:maxGap(result.after),fonte:'© OpenStreetMap contributors, ODbL 1.0, 2026-12-25'},geometry:{type:'LineString',coordinates:path.map(geo)}}]
  for(let [tipo,rows] of [['existente',result.existing],['proposta',result.proposed]])for(let p of distinct(rows))features.push({type:'Feature',properties:{tipo,id:p.id,primeira_passagem_m:+p.s.toFixed(2)},geometry:{type:'Point',coordinates:geo([p.x,p.y])}})
- let a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features})],{type:'application/geo+json'}))
- a.download='percurso-cascais.geojson';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ saveJSON(features,'percurso-cascais.geojson')
 }
 const pointers=new Map()
 let drag=false,origin,previous
@@ -149,11 +200,14 @@ const pose=()=>{let [a,b]=pointers.values();return b?[(a[0]+b[0])/2,(a[1]+b[1])/
 function events(){
  window.addEventListener('resize',resize)
  canvas.onpointerdown=e=>{
-  closeMenus();canvas.setPointerCapture(e.pointerId)
+  resetTarget();closeMenus();canvas.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,[e.clientX,e.clientY]);origin=previous=pose();drag=pointers.size>1
  }
  canvas.onpointermove=e=>{
-   if(!pointers.has(e.pointerId))return
+   if(!pointers.has(e.pointerId)){
+     if(!editing&&!frame)canvas.style.cursor=hit.some(h=>(h.x-e.clientX)**2+(h.y-e.clientY)**2<h.r*h.r)?'pointer':'grab'
+     return
+   }
    pointers.set(e.pointerId,[e.clientX,e.clientY])
    let now=pose()
    if(!drag&&Math.hypot(now[0]-origin[0],now[1]-origin[1])<4)return
@@ -161,10 +215,10 @@ function events(){
    if(e.buttons===2||e.shiftKey){angle+=(now[0]-previous[0])*.008;tilt=clamp(tilt+(now[1]-previous[1])*.005,0,1.08);$('pitch').textContent=tilt?'2D':'3D'}
    else{
      let p=invert(...previous)
-     if(now[2]&&previous[2])Z=clamp(Z*now[2]/previous[2],.045,12)
+     if(now[2]&&previous[2])Z=clamp(Z*now[2]/previous[2],.021,12)
      let end=invert(...now);X+=p[0]-end[0];Y+=p[1]-end[1]
    }
-   previous=now;refresh()
+   previous=now;resetTarget();interact()
  }
  canvas.oncontextmenu=e=>e.preventDefault()
  canvas.onpointerup=e=>{
@@ -176,10 +230,17 @@ function events(){
    if(h)pointInfo(h);else{focus=null;refresh()}
  }
  canvas.onpointercancel=()=>{pointers.clear();drag=true}
- canvas.onwheel=e=>{e.preventDefault();changeZoom(Math.exp(clamp(-e.deltaY*(e.ctrlKey?.012:.002),-.45,.45)),e.clientX,e.clientY)}
+ canvas.addEventListener('wheel',wheelInput,{passive:false})
+ let lastScale=1
+ canvas.addEventListener('gesturestart',e=>{e.preventDefault();lastScale=1},{passive:false})
+ canvas.addEventListener('gesturechange',e=>{
+   e.preventDefault()
+   if(pointers.size<2)changeZoom(e.scale/lastScale,e.clientX||W/2,e.clientY||H/2)
+   lastScale=e.scale
+ },{passive:false})
  canvas.ondblclick=e=>{if(!editing)changeZoom(1.7,e.clientX,e.clientY)}
  document.onkeydown=e=>{
-  if($('info').open)return
+  if($('info').open||$('study').open)return
   if(e.key==='Escape'){closeMenus();if(editing)endEdit();else collapsed(false);return}
   if(e.target.matches('input,select,button'))return
   if(e.key==='+'||e.key==='=')changeZoom(1.4)
@@ -193,16 +254,16 @@ function events(){
  click('title',()=>{let open=$('places').hidden;closeMenus();if(open){$('places').hidden=false;$('title').setAttribute('aria-expanded','true');$('find').value='';choices();$('find').focus()}})
  $('find').oninput=choices
  click('layersBtn',()=>{let open=$('legend').hidden;closeMenus();$('legend').hidden=!open})
- for(let el of $('legend').querySelectorAll('input'))el.oninput=solve
- click('north',()=>{angle=0;refresh()})
- click('restore',()=>{excluded.clear();solve()})
+ for(let el of $('legend').querySelectorAll('input'))el.oninput=()=>{if(el.id==='showNew')setBefore(!visible('showNew'));else refresh()}
+ click('north',()=>turn(0,tilt))
+ click('restore',()=>{excluded.clear();revision++;solve()})
  click('glance',showReport)
  click('zin',()=>changeZoom(1.4));click('zout',()=>changeZoom(1/1.4))
- click('pitch',()=>{tilt=tilt?0:.67;if(!tilt)angle=0;else angle=.76;$('pitch').textContent=tilt?'2D':'3D';refresh()})
- click('centre',()=>{focus=null;fit(editing&&draft.length?draft:path)})
+ click('pitch',()=>turn(tilt?0:.69,tilt?0:.67))
+ click('centre',()=>{focus=null;if(editing&&draft.length)fit(draft);else if(studying)fit(path);else if(trip)fit(trip.points);else home()})
  click('details',showReport);click('stats',showReport)
  for(let id of ['limit','reach','backup','backrest'])$(id).oninput=solve
- click('before',()=>{$('showNew').checked=!visible('showNew');solve()})
+ click('before',()=>setBefore(!beforeMode))
  click('save',exportResult)
  click('start',begin);click('cancel',endEdit)
  click('undo',()=>{legs.pop();draft=legs.flat();editReadout()})
@@ -218,15 +279,21 @@ function events(){
   }catch(e){msg(e.message)}finally{$('file').value=''}
  }
 }
-async function boot(){
+function boot(){
  const encoded='DATA_HERE'
+ const onError=()=>{$('notice').hidden=false;$('notice').textContent='Não foi possível carregar o mapa. Atualiza o navegador e volta a tentar.'}
+ sceneThread.onerror=routeThread.onerror=onError
+ sceneThread.onmessage=({data:r})=>{
+   if(r.failure){onError();console.error(r.failure);return}
+   if(r.image){receiveFrame(r);return}
+   if(r.roads){routeThread.postMessage(r,[r.roads.buffer]);return}
+   data=r
+   data.benches=data.benches.filter(b=>inside([b.x,b.y],data.edge))
+   $('source').textContent=data.benches.length+' bancos cartografados no concelho de Cascais. Destes, '+plan.source.oldSnapped+' foram associados à rede no modelo municipal. Dados © colaboradores do OpenStreetMap, licença ODbL 1.0. Extrato Geofabrik de 25 de dezembro de 2026.'
+   makeOverview();sceneWorker=sceneThread
+   resize();events();wireProposal();selectScenario(choice);home()
+ }
  const bytes=Uint8Array.from(atob(encoded),b=>b.charCodeAt(0))
- const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
- data=decode(await new Response(stream).json())
- let count=data.benches.filter(b=>inside([b.x,b.y],data.edge)).length
- $('source').textContent=count+' bancos cartografados no concelho de Cascais. A área visível inclui também terrenos vizinhos. Dados © colaboradores do OpenStreetMap, licença ODbL 1.0. Extrato Geofabrik de 25 de dezembro de 2026.'
- prepareMap()
- network=router(data.areas.filter(([t])=>canWalk(t)).map(a=>a[2]))
- resize();events();walk(0);msg('')
+ sceneThread.postMessage({bytes},[bytes.buffer])
 }
-boot().catch(err=>{$('notice').textContent='Erro ao preparar o mapa. Abre o projeto num navegador atualizado.';console.error(err)})
+boot()

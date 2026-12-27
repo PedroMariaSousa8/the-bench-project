@@ -231,3 +231,12 @@ export function analyse(path, benches, {limit=50,reach=12,backup=false}={}) {
   const after=intervals(stops(length,existing.concat(keep)),backup)
   return {length,existing,proposed:keep,before,after}
 }
+
+// V2. Evaluate a fixed set of seats. No decision variables, no new sites.
+export function compareRoute(path,benches,sites,{reach=12,backup=false}={}){
+  if(!finite(reach)||reach<0)throw new RangeError('Distância inválida.')
+  const road=polyline(path),length=road.length
+  const existing=encounters(road,benches,reach),proposed=encounters(road,sites,reach)
+  return {length,existing,proposed,before:intervals(stops(length,existing),backup),
+    after:intervals(stops(length,existing.concat(proposed)),backup)}
+}
