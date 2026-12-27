@@ -55,7 +55,7 @@ function resetView(){
   home()
 }
 function displayTrip(t){
-  $('study').close();closeMenus();endEdit()
+  $('study').close();discardRoute();closeMenus();endEdit()
   trip=t;studying=false;focus=null;angle=0
   setLinks(true);$('gaps').checked=true
   $('municipal').hidden=false;$('readout').hidden=true

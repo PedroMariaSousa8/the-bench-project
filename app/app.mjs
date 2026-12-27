@@ -122,12 +122,20 @@ async function walk(index){
    go(p,name)
  }catch(e){msg(e.message)}
 }
+function discardRoute(){
+ seq++;revision++;pending=false;studying=false;path=[];result=null;sentPath=null
+ nameOfRoute='';activeIds.clear();newIds.clear();excluded.clear()
+ routeThread.postMessage({discard:true})
+ $('file').value='';$('find').value='';$('choices').replaceChildren()
+ for(const id of ['routeName','distance','existing','proposed','comparison','summary','state','chart','restore'])$(id).replaceChildren()
+ $('save').disabled=true
+}
 function backToPlan(){
- seq++;studying=false;clearTrip();closeMenus();endEdit();setBefore(false)
+ discardRoute();clearTrip();closeMenus();endEdit();setBefore(false);home()
  $('municipal').hidden=false;$('readout').hidden=true
 }
 function begin(){
- closeMenus();focus=null;draft=[];legs=[];editing=true;clearTrip()
+ closeMenus();focus=null;editGeneration++;draft=[];legs=[];editing=true;clearTrip()
  $('municipal').hidden=true;$('readout').hidden=true;$('editor').hidden=false
  canvas.style.cursor='';canvas.classList.add('edit');editReadout()
 }
@@ -138,19 +146,21 @@ function editReadout(){
  refresh()
 }
 function endEdit(){
+ editGeneration++;readGeneration++;draft=[];legs=[];$('draftLen').textContent=''
  editing=false;$('municipal').hidden=studying;$('readout').hidden=!studying;$('editor').hidden=true;canvas.classList.remove('edit');refresh()
 }
-let appending=false
+let appending=false,editGeneration=0,readGeneration=0
 async function appendPoint(p){
  if(appending)return
  if(!contains(p))return msg('Escolhe um ponto dentro da área de Cascais.')
  let next=[p]
  if(visible('snap')){
+   const generation=editGeneration
    let start=draft.at(-1)||p
    if(!readyRoutes)return msg('A preparar os caminhos. Tenta novamente dentro de instantes.')
    appending=true
    try{next=await request({waypoints:[start,p]})}catch(e){return msg(e.message)}finally{appending=false}
-   if(!editing)return
+   if(!editing||generation!==editGeneration)return
    if(!next)return msg('Sem ligação próxima. Escolhe outro ponto ou desativa «Seguir ruas e caminhos».')
    if(draft.length&&next.length<2)return msg('Escolhe outro ponto para continuar.')
  }
@@ -206,7 +216,7 @@ function pointInfo(h){
    }
    let a=text('a',pos[1].toFixed(5)+', '+pos[0].toFixed(5)+' ↗')
    a.href='https://www.openstreetmap.org/'+(h.proposal?'?mlat='+pos[1]+'&mlon='+pos[0]:p.kind==='way'?'way/'+p.osm:'node/'+p.id)
-   a.target='_blank';a.rel='noopener'
+   a.target='_blank';a.rel='noopener noreferrer'
    if(!h.proposal&&h.list.length===1&&studying){
      action(excluded.has(p.id)?'Repor no cálculo':'Excluir do cálculo',()=>{
        if(excluded.has(p.id))excluded.delete(p.id);else excluded.add(p.id)
@@ -226,6 +236,10 @@ let drag=false,origin,previous
 const pose=()=>{let [a,b]=pointers.values();return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(b[0]-a[0],b[1]-a[1])]:a}
 function events(){
  window.addEventListener('resize',resize)
+ window.addEventListener('pagehide',()=>{
+   if(studying||editing)backToPlan()
+   else {readGeneration++;$('find').value='';$('file').value='';$('choices').replaceChildren();closeMenus()}
+ })
  canvas.onpointerdown=e=>{
   resetTarget();closeMenus(true);canvas.setPointerCapture(e.pointerId)
   pointers.set(e.pointerId,[e.clientX,e.clientY]);origin=previous=pose();drag=pointers.size>1
@@ -305,9 +319,12 @@ function events(){
  for(let id of ['upload','import'])click(id,()=>{closeMenus();$('file').click()})
  $('file').onchange=async e=>{
   let f=e.target.files[0];if(!f)return
+  const generation=++readGeneration
   try{
     if(f.size>15000000)throw Error('O ficheiro excede 15 MB.')
-    go(importTrack(await f.text(),f.name).map(xy),f.name.replace(/\.[^.]+$/,'').slice(0,45),true)
+    const contents=await f.text()
+    if(generation!==readGeneration)return
+    go(importTrack(contents,f.name).map(xy),'Percurso importado',true)
   }catch(e){msg(e.message)}finally{$('file').value=''}
  }
 }

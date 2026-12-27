@@ -1,0 +1,8 @@
+.privacy{color:#221f27;background:#fffcf3;line-height:1.55;font-size:16px;overflow-wrap:anywhere}
+.privacy .privacy-head{position:static;display:block;pointer-events:auto}
+.privacy .privacy-head p{font-size:13px;margin:0;color:#57515e}
+.privacy h1{font-size:32px;line-height:1.1;letter-spacing:-.04em;margin:8px 0}
+.privacy h2{font-size:19px;line-height:1.25;letter-spacing:-.02em;margin:1.5em 0 .45em}
+.privacy p{line-height:1.55;margin:.6em 0;font-size:16px}
+.privacy a{color:#443568;text-decoration:underline;text-underline-offset:3px}
+.privacy .opposition{border-left:3px solid #227452;padding-left:14px;margin:20px 0}

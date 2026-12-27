@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="pt-PT">
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="POLICY_HERE">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta property="og:title" content="The Bench Project · Cascais">
 <meta property="og:description" content="Onde faltam lugares de descanso? Um estudo aberto da rede pedonal de Cascais.">
@@ -27,13 +30,13 @@
 <canvas id="fleet" aria-hidden="true"></canvas>
 <canvas id="map" aria-label="Mapa interativo de Cascais. Usa as setas para navegar e mais ou menos para alterar a escala." tabindex="0"></canvas>
 <header><button id="title" class="paper" aria-label="The Bench Project, escolher lugar ou percurso" aria-expanded="false"><svg><use href="#bench"/></svg>The Bench Project <svg><use href="#chev"/></svg></button>
-<nav><button class="paper" id="about">Sobre</button><a class="paper github" aria-label="GitHub" href="https://github.com/PedroMariaSousa8/the-bench-project" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true" class="ghmark"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a></nav></header>
+<nav><button class="paper" id="about">Sobre</button><a class="paper github" aria-label="GitHub" href="https://github.com/PedroMariaSousa8/the-bench-project" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 16 16" aria-hidden="true" class="ghmark"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82A7.65 7.65 0 0 1 8 3.86c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a></nav></header>
 <section class="paper" id="places" hidden>
-<input type="search" id="find" placeholder="Procurar rua ou local" aria-label="Procurar rua ou local">
+<input type="search" id="find" autocomplete="off" spellcheck="false" autocorrect="off" placeholder="Procurar rua ou local" aria-label="Procurar rua ou local">
 <div id="choices"></div>
-<button id="import"><svg><use href="#up"/></svg>Importar percurso</button>
+<button id="import" title="Leitura local, sem envio do ficheiro"><svg><use href="#up"/></svg>Importar percurso</button>
 </section>
-<input type="file" id="file" accept=".gpx,.kml,.json,.geojson,.csv,.tsv" hidden>
+<input type="file" autocomplete="off" id="file" accept=".gpx,.kml,.json,.geojson,.csv,.tsv" hidden>
 <div role="region" aria-label="Informação do local" tabindex="-1" id="pin" class="paper" hidden></div>
 <div id="notice" role="status">A preparar o mapa de Cascais…</div>
 <aside aria-label="Controlos do mapa">
@@ -70,16 +73,18 @@
 <label><input type="checkbox" id="backup">Admitir um banco indisponível</label>
 <label><input type="checkbox" id="backrest">Exigir encosto nos bancos atuais</label>
 <p>Consideramos uma pausa à partida e à chegada. As propostas preveem encosto. A proximidade não garante acesso. <button class="link" id="method">Ver método</button></p>
+<p class="local-note">A exportação inclui coordenadas precisas. Revê o ficheiro antes de o partilhares.</p>
 <div class="row"><button id="before" class="light">Ver antes</button><button id="save" class="light">Exportar GeoJSON</button></div>
 </div>
-<div class="row actions"><button class="dark" id="start">Desenhar percurso</button><button id="upload" class="light" title="Importar GPX, KML, GeoJSON ou CSV" aria-label="Importar percurso"><svg><use href="#up"/></svg></button></div>
+<div class="row actions"><button class="dark" id="start">Desenhar percurso</button><button id="upload" class="light" title="Ler GPX, KML, GeoJSON ou CSV neste dispositivo" aria-label="Importar percurso"><svg><use href="#up"/></svg></button></div>
 </div>
 <div id="editor" hidden><button class="back link">Voltar à proposta</button><div class="row"><h2>Novo percurso</h2><button id="cancel" aria-label="Cancelar desenho"><svg><use href="#close"/></svg></button></div>
+<p class="local-note">O percurso fica neste dispositivo.</p>
 <p id="tip">Marca o ponto de partida no mapa.</p>
 <div class="row"><label><input type="checkbox" id="snap" checked>Seguir ruas e caminhos</label><strong id="draftLen"></strong></div>
 <div class="row actions"><button id="loadfile" class="light" aria-label="Importar percurso"><svg><use href="#up"/></svg></button><button class="light" id="undo">Desfazer</button><button class="dark" id="finish">Analisar</button></div></div>
 </main>
-<footer><span id="scale"></span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></footer>
+<footer><span id="scale"></span><a href="./privacidade.html" target="_blank" rel="noopener noreferrer">Privacidade</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></footer>
 <dialog id="study"><div class="row"><div class="kicker">Cascais · <span id="scenarioName"></span></div><button id="closeStudy" aria-label="Fechar"><svg><use href="#close"/></svg></button></div>
 <h1>O que muda no concelho?</h1>
 <p id="studyText"></p><div id="metrics"></div>
@@ -106,8 +111,9 @@
 <h2>Dados e limites</h2><p id="source"></p>
 <p>Os registos cartográficos não têm confirmação independente. Os indícios de assentos em paragens ou abrigos são avaliados à parte. Os barcos são ilustrações em movimento, sem dados de navegação reais.</p><p>A ausência de um registo não prova que falte um banco. É preciso confirmar largura livre, propriedade, acessos, sombra, inclinação e redes subterrâneas. As alturas dos edifícios são aproximadas. As árvores e embarcações são ilustrativas. O relevo informa a análise, a maquete tem base plana.</p>
 <p>Relevo · Mapzen, EU-DEM (Copernicus, União Europeia), USGS, NOAA. População · Censos 2021, INE. Os traçados são tratados neste dispositivo.</p>
+<h2>Privacidade</h2><p>Os percursos são analisados neste dispositivo. Para conhecer os dados técnicos do alojamento e exercer os teus direitos, consulta a página de <a href="./privacidade.html" target="_blank" rel="noopener noreferrer">Privacidade</a>.</p>
 <h2>Direção do projeto</h2><p><strong>Pedro Maria Sousa</strong> · Project Lead</p>
-<p class="refs"><a target="_blank" rel="noopener" href="https://github.com/PedroMariaSousa8/the-bench-project">GitHub ↗</a><a target="_blank" rel="noopener" href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/docs/MODELO.md">Modelo matemático ↗</a><a target="_blank" rel="noopener" href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/docs/EVIDENCIA.md">Estudos e normas ↗</a><a target="_blank" rel="noopener" href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/docs/VERIFICACAO.md">Verificação do inventário ↗</a><a target="_blank" rel="noopener" href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/docs/DADOS.md">Fontes e licenças ↗</a><a target="_blank" rel="noopener" href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/docs/RELATORIO.md">Relatório técnico ↗</a></p>
+<p class="refs"><a target="_blank" rel="noopener noreferrer" href="https://github.com/PedroMariaSousa8/the-bench-project">GitHub ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/docs/MODELO.md">Modelo matemático ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/docs/EVIDENCIA.md">Estudos e normas ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/docs/VERIFICACAO.md">Verificação do inventário ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/docs/DADOS.md">Fontes e licenças ↗</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/PedroMariaSousa8/the-bench-project/blob/main/docs/RELATORIO.md">Relatório técnico ↗</a></p>
 </dialog>
 <script type="module">/*APP*/</script>
 </body></html>

@@ -61,3 +61,5 @@ Open `dist/index.html` in a recent browser. The second command reproduces the mo
 **Project Lead** · Pedro Maria Sousa
 
 [Contribute](CONTRIBUTING.md) · [Cite](CITATION.cff) · [Code and original prose](LICENSE) · [Conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
+
+[Privacidade](https://the-bench-project-cascais.vercel.app/privacidade.html) · [Procedimentos de proteção de dados](docs/PRIVACIDADE.md)

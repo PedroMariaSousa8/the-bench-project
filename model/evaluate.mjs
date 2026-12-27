@@ -4,6 +4,7 @@ let network,track,last
 onmessage=({data:r})=>{
  const {id}=r
  try{
+   if(r.discard){track=null;last=null;return}
    if(r.roads){
      const rows=[],a=r.roads
      for(let j=0;j<a.length;){
