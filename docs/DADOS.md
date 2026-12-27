@@ -55,6 +55,10 @@ O extrato português da [Geofabrik](https://download.geofabrik.de/europe/portuga
 Para repetir a [otimização](MODELO.md) basta utilizar os extratos compactados distribuídos com o projeto. Para reconstruir esses dados auxiliares a partir das fontes, usar Node.js 22, C++17 e zlib. Depois de obter os dois ficheiros de origem, executar
 
 ```sh
+c++ -O3 -std=c++17 scripts/osm.cpp -lz -o osm
+./osm portugal-261225.osm.pbf > raw.json
+./osm --boundary portugal-261225.osm.pbf > boundary.json
+node scripts/prepare.mjs
 c++ -O3 -std=c++17 scripts/features.cpp -lz -o features
 ./features portugal-261225.osm.pbf > features.raw.json
 node scripts/features.mjs

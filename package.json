@@ -4,12 +4,15 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": {"node":"22.x"},
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "inputs": "node scripts/inputs.mjs",
     "plan": "npm run inputs && node model/plan.mjs --diagnostics",
-    "test": "npm run inputs && node --test tests/*.test.mjs",
+    "test": "npm run inputs && node scripts/check.mjs && node --test tests/*.test.mjs",
     "build": "node build.mjs",
-    "ci": "npm test && npm run build"
+    "ci": "npm test && npm run build",
+    "typecheck": "npx --yes --package=typescript@5.9.3 tsc --allowJs --checkJs --noEmit --target es2022 --module nodenext model/maths.mjs model/data.mjs"
   }
 }

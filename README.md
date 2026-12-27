@@ -1,14 +1,20 @@
-# The Bench Project · Cascais
+[![The Bench Project · Cascais. Mapped seats and the recommended scenario with strategic links enabled at Cascais Bay.](assets/cascais.jpg)](https://the-bench-project-cascais.vercel.app/)
 
-[Explore the map](https://the-bench-project-cascais.vercel.app/) · [Relatório em português](docs/RELATORIO.md) · [Mathematical model](docs/MODELO.md) · [Report a location](CONTRIBUTING.md)
+<div align="center">
 
-Where would an extra bench shorten a long walk without a place to rest? This independent study compares public seating across the municipality of Cascais, Portugal. Select a proposal to inspect the evidence, or trace a walk to compare the longest gap before and after the proposed changes.
+**[Open the map](https://the-bench-project-cascais.vercel.app/)**　·　[Relatório em português](docs/RELATORIO.md)　·　[Reproduce the study](docs/REPRODUCIBILITY.md)　·　[Report a bench](CONTRIBUTING.md)
 
-[![Cascais Bay, with mapped seats and proposed locations along the waterfront](assets/cascais.jpg)](https://the-bench-project-cascais.vercel.app/)
+<sub>Baía de Cascais · Recommended scenario with strategic routes enabled · © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></sub>
 
-Map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Data credits and terms](docs/DATA-LICENSING.md).
+</div>
 
-## What the map finds
+# How far is the next bench?
+
+On the waterfront between Cascais and Estoril, the longest stretch without a mapped seat is **907 metres** along the section studied. Under the proposed plan, that gap falls to **240 metres**. For someone who needs to rest every 100 metres, the walk is still too long.
+
+The Bench Project maps that question across **1,479 km of potential walking routes** in Cascais, Portugal. Choose a street, draw a walk or import a track. The map compares gaps before and after the same fixed public seating proposal.
+
+## A shortlist for fieldwork
 
 The study identifies **329 places to inspect**. The first places to check are P13 and P19 on the Paredão and P95 in Alcabideche. At these three sites, plausible missing seating could account for the entire predicted gain in network coverage.
 
@@ -19,11 +25,11 @@ The study identifies **329 places to inspect**. The first places to check are P1
 | Recommended | 329 | €329,000 | 4.23% |
 | Extended | 800 | €800,000 | 8.63% |
 
-On the studied Cascais to Estoril section, the longest gap falls from 907 to 240 metres. Only three of the 24 studied routes meet the full continuity test after the proposed changes. Physical access, available width and permission to install remain open questions at every site. This is an independent planning study with no municipal approval.
+Only three of the 24 studied routes meet the full continuity test after the proposed changes. Physical access, available width and permission to install remain open questions at every site. This is an independent planning study with no municipal approval.
 
 ## Como ler o mapa
 
-Os círculos verdes com um banco representam registos cartográficos. O sinal de mais identifica uma proposta. Procura uma referência como P13 para consultar as incertezas do local. Desenha ou importa um percurso para comparar os troços sem descanso. Os teus percursos são processados no dispositivo. A falta de um registo no mapa não prova que falte um banco na rua.
+O mapa abre com todo o concelho. Ativa **Ligações** para ver os percursos estudados ou escolhe **Repor vista** para voltar ao início. Os símbolos verdes representam bancos cartografados. O sinal de mais identifica uma proposta. Procura uma referência como P13 para consultar as incertezas do local. Desenha ou importa um percurso para comparar os troços sem descanso. Os teus percursos são processados no dispositivo. A falta de um registo no mapa não prova que falte um banco na rua.
 
 ## How locations are chosen
 
@@ -31,6 +37,15 @@ The model checks 246 mapped seats against a pedestrian graph. It screens for lik
 
 - [Data and provenance](docs/DADOS.md) · [Inventory verification](docs/VERIFICACAO.md) · [Research and standards](docs/EVIDENCIA.md)
 - [Objective, constraints and validation](docs/MODELO.md) · [Machine-readable results](data/plan.json) · [Boat geometry](docs/BARCOS.md)
+
+## Explore the project
+
+| For | Start here |
+| --- | --- |
+| Residents | [Read a proposal in Portuguese](docs/RELATORIO.md) or [correct the inventory](.github/ISSUE_TEMPLATE/01-local.yml) |
+| Planners | [Inspect costs and sensitivity](docs/MODELO.md) and [check source coverage](docs/VERIFICACAO.md) |
+| Researchers | [Rebuild the plan](docs/REPRODUCIBILITY.md), [cite this version](CITATION.cff) and [review data rights](docs/DATA-LICENSING.md) |
+| Developers | [Explore the renderer](engine), [run the tests](tests) and [review changes](CHANGELOG.md) |
 
 ## Run locally
 

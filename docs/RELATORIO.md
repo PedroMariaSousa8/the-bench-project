@@ -33,3 +33,28 @@ Em 24 ligações parcialmente sobrepostas, o excesso acumulado acima de 200 m di
 
 Com o mesmo orçamento, o espaçamento por distância na rede chega a 2,61%, a amostragem sistemática a 3,23%, a seleção por densidade a 2,97% e a média de 20 sorteios a 3,16%. A densidade isolada abrange mais residentes modelados, 11 563, com menor cobertura territorial. [Modelo](MODELO.md) inclui os resultados completos e a sensibilidade aos dados e ao orçamento.
 
+
+## Interface e desempenho
+
+O mapa abre com o limite do concelho enquadrado e as ligações ocultas. O comando «Repor vista» volta ao enquadramento inicial. A animação dos [20 veleiros](BARCOS.md) usa trajetórias contínuas em coordenadas locais. A verificação geométrica abrange as trajetórias completas e as margens dos cascos. Corrigimos a representação da zona marinha das Avencas e retirámos árvores de preenchimento.
+
+Medições de desenvolvimento com 240 eventos de roda na vista aproximada da baía, antes da alteração da vista inicial e da última alteração de composição dos barcos. Estes números não medem a vista geral agora publicada.
+
+| Navegador | Janela a 2× | Arranque | Imagens/s | Mediana | Percentil 95 | Máximo |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Safari | 1710 × 881 | 513 ms | 59,5 | 17 ms | 17 ms | 44 ms |
+| Zen | 1446 × 907 | 566 ms | 41,9 | 23 ms | 34 ms | 81 ms |
+
+O objetivo de 60 imagens por segundo continua por demonstrar no Zen. A medição sintética não permite avaliar todos os gestos de um utilizador.
+
+## Revisão crítica
+
+| Perspetiva | Limitação mais importante | Próxima verificação |
+| --- | --- | --- |
+| Planeamento municipal | Nenhuma largura confirmada e custos indicativos | Medir o espaço útil e pedir preços para a primeira fase |
+| Acessibilidade | Os intervalos de 50 e 100 m não servem todas as pessoas | Ensaiar percursos com pessoas com mobilidade condicionada |
+| Engenharia | O tempo entre imagens varia entre navegadores | Repetir o ensaio com a mesma janela e o mesmo ponto de partida |
+| Desenho | A agregação esconde pormenores à escala do concelho | Abrir grupos e confirmar a leitura por teclado |
+| Morador | Um símbolo pode parecer uma obra aprovada | Consultar o estado e comunicar um banco em falta |
+
+Esta revisão interna não substitui uma auditoria independente. Os 19 testes automáticos incluem a exclusão de duplicados, os custos, o cálculo em rede, as hipóteses de omissão, a geometria naval e o enquadramento inicial. [Reprodução e integridade](REPRODUCIBILITY.md).

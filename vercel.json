@@ -1,1 +1,1 @@
-{"buildCommand":"npm run ci","outputDirectory":"dist","framework":null}
+{"buildCommand":"npm run ci && npm run typecheck","outputDirectory":"dist","framework":null}

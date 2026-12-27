@@ -45,7 +45,7 @@ function selected(){
     if((f.t===21&&Z<.38)||(f.t===20&&(!blocks||Z<.19||f.r*Z<2.8))||(Z<.24&&f.t<3))return
     let x=W/2+Z*((f.x-X)*co-(f.y-Y)*si),y=H/2+Z*((f.x-X)*si+(f.y-Y)*co)*ct,d=(f.r+38)*Z
     if(x < -d || y < -d || x>W+d || y>H+d)return
-    
+
     groups[f.t].push(f)
   }
   for(let u=Math.floor((X-R)/250);u<=(X+R)/250;u++)
