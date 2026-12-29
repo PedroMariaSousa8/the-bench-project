@@ -3,17 +3,34 @@
 <meta charset="utf-8">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="POLICY_HERE">
-<link rel="icon" href="data:,">
+<link rel="icon" href="./bench.svg">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta property="og:title" content="The Bench Project · Cascais">
-<meta property="og:description" content="Onde faltam lugares de descanso? Um estudo aberto da rede pedonal de Cascais.">
-<meta property="og:image" content="https://the-bench-project-cascais.vercel.app/cascais.jpg">
+<title>Mapa de bancos de jardim em Cascais | The Bench Project</title>
+<meta name="description" content="Explore os bancos públicos de Cascais, compare 329 propostas e veja onde faltam lugares de descanso nos percursos a pé entre Cascais, Estoril e Carcavelos.">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="https://the-bench-project-cascais.vercel.app/">
+<meta name="google-site-verification" content="HHsNEl4xbZVLEgYhXZPlcIqKsXpqUAj5P5lp7wnHUB0">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Bench Project">
+<meta property="og:title" content="Mapa de bancos de jardim em Cascais | The Bench Project">
+<meta property="og:description" content="Explore os bancos públicos de Cascais, compare 329 propostas e veja onde faltam lugares de descanso nos percursos a pé entre Cascais, Estoril e Carcavelos.">
 <meta property="og:url" content="https://the-bench-project-cascais.vercel.app/">
+<meta property="og:locale" content="pt_PT">
+<meta property="og:image" content="https://the-bench-project-cascais.vercel.app/cascais.jpg">
+<meta property="og:image:alt" content="Mapa da proposta de bancos na Baía de Cascais">
 <meta name="twitter:card" content="summary_large_image">
-<title>The Bench Project · Cascais</title>
-<meta name="description" content="Conhece a proposta de N_SITES novos locais de descanso em Cascais e compara os cenários de investimento.">
+<meta name="twitter:title" content="Mapa de bancos de jardim em Cascais | The Bench Project">
+<meta name="twitter:description" content="Explore os bancos públicos de Cascais, compare 329 propostas e veja onde faltam lugares de descanso nos percursos a pé entre Cascais, Estoril e Carcavelos.">
+<meta name="twitter:image" content="https://the-bench-project-cascais.vercel.app/cascais.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://the-bench-project-cascais.vercel.app/#site","name":"The Bench Project","url":"https://the-bench-project-cascais.vercel.app/","inLanguage":"pt-PT"},{"@type":"WebPage","@id":"https://the-bench-project-cascais.vercel.app/#page","name":"Mapa de bancos de jardim em Cascais | The Bench Project","url":"https://the-bench-project-cascais.vercel.app/","description":"Explore os bancos públicos de Cascais, compare 329 propostas e veja onde faltam lugares de descanso nos percursos a pé entre Cascais, Estoril e Carcavelos.","inLanguage":"pt-PT","isPartOf":{"@id":"https://the-bench-project-cascais.vercel.app/#site"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://the-bench-project-cascais.vercel.app/cascais.jpg"},"mainEntity":{"@type":"WebApplication","name":"The Bench Project","url":"https://the-bench-project-cascais.vercel.app/","description":"Explore os bancos públicos de Cascais, compare 329 propostas e veja onde faltam lugares de descanso nos percursos a pé entre Cascais, Estoril e Carcavelos.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}}]}</script>
+<script defer src="/statistics.js"></script>
 <style>/*STYLE*/</style>
 <body>
+<section id="stats-choice" aria-labelledby="stats-caption" hidden data-nosnippet>
+  <strong id="stats-caption"></strong><p></p>
+  <div><a></a><button type="button" data-no></button><button type="button" data-yes></button></div>
+</section>
+<noscript><p class="fallback">O mapa requer JavaScript. <a href="./bancos-cascais.html">Consultar os resultados do estudo</a></p></noscript>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="bench" viewBox="0 0 24 24"><path d="M4 5h16M4 8h16M2 14h20M6 5v9M18 5v9M5 14l-1 5m15-5 1 5" stroke-width="2.4"/></symbol>
 <symbol id="add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -49,7 +66,7 @@
 <div id="legend" class="paper" hidden><label><input id="showBench" type="checkbox" checked>Bancos mapeados</label><label><input id="showNew" type="checkbox" checked>Propostas</label><label><input id="showLabels" type="checkbox" checked>Topónimos</label><label><input id="showBlocks" type="checkbox" checked>Edifícios</label><label><input id="links" type="checkbox" autocomplete="off">Ligações estratégicas</label><label><input id="gaps" type="checkbox" checked>Intervalos acima de 200 m</label><label><input id="zones" type="checkbox">Raios indicativos em planta</label><label><input id="sailing" type="checkbox" checked>Animar barcos</label><label><input id="showPath" type="checkbox" checked>Percurso</label></div>
 <main id="card" class="paper">
 <div id="municipal">
-<div class="row"><div><div class="kicker">Rede de descanso</div><h1>Cascais</h1></div><button id="now" class="light" aria-pressed="false">Ver antes</button></div>
+<div class="row"><div><div class="kicker">Bancos públicos</div><h1>Cascais</h1></div><button id="now" class="light" aria-pressed="false">Ver antes</button></div>
 <div class="segments" role="group" aria-label="Intervenção"><button>Mínima</button><button aria-pressed="true">Recomendada</button><button>Alargada</button></div>
 <div class="balance" aria-live="polite"><span><svg class="green"><use href="#bench"/></svg><b id="benchesN"></b> mapeados</span><span><svg class="red"><use href="#add"/></svg><b id="sitesN"></b> propostos</span></div>
 <div id="tripView" hidden><button id="hideTrip" aria-label="Fechar ligação">×</button><strong id="tripName"></strong><span id="tripGap"></span><span id="tripMore"></span></div>
@@ -84,7 +101,7 @@
 <div class="row"><label><input type="checkbox" id="snap" checked>Seguir ruas e caminhos</label><strong id="draftLen"></strong></div>
 <div class="row actions"><button id="loadfile" class="light" aria-label="Importar percurso"><svg><use href="#up"/></svg></button><button class="light" id="undo">Desfazer</button><button class="dark" id="finish">Analisar</button></div></div>
 </main>
-<footer><span id="scale"></span><a href="./privacidade.html" target="_blank" rel="noopener noreferrer">Privacidade</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></footer>
+<footer><span id="scale"></span><a href="./bancos-cascais.html">Estudo</a><button type="button" data-stats aria-controls="stats-choice" hidden>Cookies</button><a href="./privacidade.html" target="_blank" rel="noopener noreferrer">Privacidade</a><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap</a></footer>
 <dialog id="study"><div class="row"><div class="kicker">Cascais · <span id="scenarioName"></span></div><button id="closeStudy" aria-label="Fechar"><svg><use href="#close"/></svg></button></div>
 <h1>O que muda no concelho?</h1>
 <p id="studyText"></p><div id="metrics"></div>
@@ -100,6 +117,7 @@
 <h1>Onde faz falta um banco?</h1>
 <p>Para quem precisa de parar ao fim de poucos metros, uma rua inteira sem bancos pode impedir uma ida à farmácia. Estudámos onde colocar novos lugares de descanso nas quatro freguesias de Cascais.</p>
 <p>Esta é uma proposta independente. Nenhum local foi vistoriado ou aprovado pela Câmara Municipal de Cascais.</p>
+<p><a href="./paredao.html">Descanso no Paredão de Cascais</a> · <a href="./cascais-benches.html" lang="en">Study in English</a></p>
 <h2>Como explorar</h2>
 <p>Os bancos verdes estão cartografados. As cruzes em coral marcam propostas. O tom mais escuro identifica a primeira fase. Seleciona uma cruz para consultar a prioridade, o custo e o motivo da escolha. Em «Ver impacto» podes comparar ligações e exportar o plano.</p>
 <p>Usa o menu superior para procurar uma rua ou importar um percurso em GPX, KML, GeoJSON ou CSV. Arrasta para deslocar o mapa. A roda do rato e o gesto de pinça mudam a escala. Arrasta com Shift para rodar e inclinar a maquete.</p>

@@ -25,7 +25,7 @@ fs.mkdirSync('dist',{recursive:true})
 const page=html.replaceAll('N_SITES',config.scenarios[config.recommended].count)
 const source=page.split('<script type="module">')[1].split('</script>')[0]
 const digest=createHash('sha256').update(source.replace(/\r\n?/g,'\n')).digest('base64')
-const policy="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; script-src 'sha256-"+digest+"'"
+const policy="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; style-src 'unsafe-inline'; img-src 'self' data: https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; worker-src blob:; script-src 'self' https://www.googletagmanager.com 'sha256-"+digest+"'"
 fs.writeFileSync('dist/index.html',page.replace('POLICY_HERE',policy))
 const notice=read('app/privacy.html').replaceAll('<a href="https:', '<a rel="noreferrer noopener" href="https:')
 fs.writeFileSync('dist/privacidade.html',`<!doctype html>
@@ -35,12 +35,23 @@ fs.writeFileSync('dist/privacidade.html',`<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
+<link rel="canonical" href="https://the-bench-project-cascais.vercel.app/privacidade.html">
 <title>Privacidade · The Bench Project</title>
 <style>body{margin:0;font-family:system-ui,sans-serif}main{max-width:42rem;margin:auto;padding:2rem max(5vw,20px) 5rem}nav{margin-bottom:2rem}${read('app/privacy.css')}</style>
 </head><body class="privacy"><main><nav><a href="./index.html">← Voltar ao mapa de Cascais</a></nav>
 ${notice}</main></body></html>`)
 if(fs.existsSync('assets/cascais.jpg'))fs.copyFileSync('assets/cascais.jpg','dist/cascais.jpg')
+fs.cpSync('site','dist',{recursive:true})
 const built=read('dist/index.html')
 const modules=[...built.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)]
 if(modules.length!==1||!built.includes("'sha256-"+createHash('sha256').update(modules[0][1].replace(/\r\n?/g,'\n')).digest('base64')+"'"))
   throw Error('A assinatura do módulo não corresponde à política do navegador.')
+
+// Keep local builds self-contained. On Vercel the map payload can be cached
+// separately, and the complete HTML document is readable before it arrives.
+if(process.env.VERCEL==='1'){
+  const name='map-'+createHash('sha256').update(source).digest('hex').slice(0,16)+'.js'
+  fs.writeFileSync('dist/'+name,source)
+  const shell=built.replace(modules[0][0],()=>'<script type="module" src="/'+name+'"></script>')
+  fs.writeFileSync('dist/index.html',shell)
+}

@@ -341,6 +341,7 @@ function boot(){
    $('source').textContent=data.benches.length+' bancos cartografados no concelho de Cascais. Destes, '+plan.source.oldSnapped+' foram associados à rede no modelo municipal. Dados © colaboradores do OpenStreetMap, licença ODbL 1.0. Extrato Geofabrik de 25 de dezembro de 2026.'
    makeOverview();sceneWorker=sceneThread
    resize();events();wireProposal();selectScenario(choice);resetView()
+   if(location.hash==='#ligacoes')setLinks(true)
  }
  const bytes=Uint8Array.from(atob(encoded),b=>b.charCodeAt(0))
  sceneThread.postMessage({bytes},[bytes.buffer])

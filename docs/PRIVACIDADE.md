@@ -2,7 +2,7 @@
 
 [Aviso público](https://the-bench-project-cascais.vercel.app/privacidade.html) · [Texto da aplicação](../app/privacy.html) · [Testes](../tests/privacy.test.mjs)
 
-Versão de 27 de dezembro de 2026. Este documento orienta a operação do projeto. Não registar aqui correspondência, identificadores de visitantes, moradas, pedidos individuais ou incidentes.
+Versão de 29 de dezembro de 2026. Este documento orienta a operação do projeto. Não registar aqui correspondência, identificadores de visitantes, moradas, pedidos individuais ou incidentes.
 
 ## Registo das operações
 
@@ -11,6 +11,7 @@ O responsável e o contacto constam do aviso público. O mapa destina-se a visit
 | Operação | Dados e finalidade | Acesso e conservação |
 | --- | --- | --- |
 | Entrega e proteção do mapa | IP, localização aproximada, pedido, navegador, data, resultado e segurança. Disponibilidade e proteção contra abusos. Art. 6.º, n.º 1, al. f). | Vercel, prestadores de infraestrutura e manutenção autorizada. Sem exportação de registos pelo projeto. Rever as janelas de acesso do plano e os critérios da Vercel. |
+| Estatísticas opcionais | Página, origem, ações predefinidas, dispositivo, região e identificador do navegador. Art. 6.º, n.º 1, al. a). | Google Analytics 4. Preferência local e cookies de medição com prazo de 180 dias. Rever a retenção na propriedade. |
 | Pedidos de direitos | Endereço, nome fornecido e correspondência. Cumprimento dos artigos 12.º a 22.º. Art. 6.º, n.º 1, al. c). | Responsável e serviço de correio. Eliminar o conteúdo desnecessário após resolver o pedido. Conservar apenas prova indispensável enquanto for necessária e documentar o motivo. |
 | Outras questões | Contacto e conteúdo fornecido. Responder e corrigir problemas. Art. 6.º, n.º 1, al. f). | Responsável e serviço de correio. Apagar após resolução salvo obrigação legal ou litígio documentado. |
 
